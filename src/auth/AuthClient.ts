@@ -1,20 +1,12 @@
 import { createAuthClient } from 'better-auth/react';
 import { emailOTPClient } from 'better-auth/client/plugins';
-
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
-if (!apiBaseUrl) {
-  throw new Error('NEXT_PUBLIC_API_URL is not configured');
-}
+import { API_BASE_URL, TRUSTED_ORIGINS } from '@/lib/api-config';
 
 export const authClient = createAuthClient({
-  baseURL: apiBaseUrl,
-  plugins: [emailOTPClient(),],
+  baseURL: API_BASE_URL,
+  plugins: [emailOTPClient()],
   fetchOptions: { credentials: 'include' },
-  trustedOrigins: [
-    'http://localhost:3000',
-    'https://dev.sphereline.in',
-    'https://sphereline.in',
-  ],
+  trustedOrigins: [...TRUSTED_ORIGINS],
 });
 
 export const { signIn, signUp, signOut, useSession } = authClient;

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
+import { getApiBaseUrl } from "@/lib/api-config";
 import { adminRoleSchema } from "@/features/admin/lib/types";
 
 const sessionUserSchema = z.object({
@@ -17,8 +18,7 @@ const sessionResponseSchema = z
 export type AdminSessionUser = z.infer<typeof sessionUserSchema>;
 
 function apiOrigin(): string {
-  const value = process.env.NEXT_PUBLIC_API_URL ?? "https://api.sphereline.in";
-  return value.replace(/\/+$/, "");
+  return getApiBaseUrl();
 }
 
 export async function getAdminSession(): Promise<AdminSessionUser | null> {

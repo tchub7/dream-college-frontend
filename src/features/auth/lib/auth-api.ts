@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getApiBaseUrl } from "@/lib/api-config";
 import {
   DEFAULT_PRIVACY_POLICY_VERSION,
   DEFAULT_TERMS_VERSION,
@@ -79,8 +80,7 @@ export const FALLBACK_CAPABILITIES: AuthCapabilities = {
 };
 
 function apiOrigin(): string {
-  const value = process.env.NEXT_PUBLIC_API_URL ?? "";
-  return value.replace(/\/+$/, "");
+  return getApiBaseUrl();
 }
 
 export class AuthApiRequestError extends Error {

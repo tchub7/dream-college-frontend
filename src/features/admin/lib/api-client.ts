@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getApiBaseUrl } from "@/lib/api-config";
 import {
   adminUserSchema,
   adminUsersPageSchema,
@@ -46,8 +47,7 @@ export class AdminApiError extends Error {
 }
 
 function apiOrigin(): string {
-  const value = process.env.NEXT_PUBLIC_API_URL ?? "https://api.sphereline.in";
-  return value.replace(/\/+$/, "");
+  return getApiBaseUrl();
 }
 
 function redirectForUnauthorized(status: number, code: string): void {
