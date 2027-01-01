@@ -2,18 +2,18 @@ import React, { Suspense } from "react";
 
 import { cn } from "@/lib/utils";
 
-import HeroSection from "./(website)/home/HeroSection";
-import CampusInfrastructure from "./(website)/campus/page";
-import StudentMonitoring from "./(website)/monitoring/StudentMonitoring";
-import DsatAdmissions from "./(website)/dsat/page";
+import HeroSection from "./home/HeroSection";
+import CampusInfrastructure from "./campus/page";
+import StudentMonitoring from "./monitoring/StudentMonitoring";
+import DsatAdmissions from "./dsat/page";
 
 import ScrollProgressRail from "@/provider/main/ScrollProgressRail";
 import { HOME_SECTIONS } from "@/provider/main/section.config";
 import SectionWrapper from "@/provider/main/SectionWrapper";
 import OurMilestones from "@/provider/achivements/OurMilestones";
-import NeetJeePage from "./(website)/neet-jee/page";
-import ForceHeroSection from "./(website)/force/components/ForceHeroSection";
-import { FORCE_HERO_DATA } from "./(website)/force/components/ForceData";
+import NeetJeePage from "./neet-jee/page";
+import ForceHeroSection from "./force/components/ForceHeroSection";
+import { FORCE_HERO_DATA } from "./force/components/ForceData";
 
 export default function Home() {
   return (

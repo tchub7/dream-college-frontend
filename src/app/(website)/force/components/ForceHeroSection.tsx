@@ -149,9 +149,9 @@ export default function ForceHeroSection({ data }: ForceHeroSectionProps) {
           <h1
             id={`${data.id}-hero-title`}
             className={cn(
-              "text-3xl leading-[1.06] font-extrabold",
+              "text-3xl leading-10 font-extrabold",
               "sm:text-5xl lg:text-6xl xl:text-7xl",
-              "text-card-foreground",
+              "text-zinc-50",
             )}
           >
             {data.titleStart}

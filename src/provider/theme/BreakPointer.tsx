@@ -99,7 +99,7 @@ export function BreakpointIndicator() {
         touchAction: "none",
       }}
       className={cn(
-        "fixed right-5 bottom-40 z-50 rounded-md border border-zinc-700 bg-black/95 px-3 py-2 font-mono text-xs text-white shadow-lg select-none",
+        "fixed right-5 bottom-40 z-50 rounded-full border border-zinc-700 bg-black/95 px-3 py-2 text-xs text-white shadow-lg select-none",
         isDragging ? "cursor-grabbing" : "cursor-grab",
       )}
     >

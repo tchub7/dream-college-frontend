@@ -8,13 +8,13 @@ import {
   Spline_Sans_Mono,
 } from "next/font/google";
 
-import "./globals.css";
+import "../globals.css";
 import { cn } from "@/lib/utils";
 
 import AppTheme from "@/provider/theme/AppTheme";
 import Ribbon from "@/provider/ribbon/Ribbon";
 import NavigationBar from "@/provider/navbar/NavigationBar";
-import Footer from "./(website)/footer/page";
+import Footer from "./footer/page";
 import { Analytics } from "@vercel/analytics/next";
 import { BreakpointIndicator } from "@/provider/theme/BreakPointer";
 

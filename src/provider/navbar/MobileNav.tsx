@@ -184,7 +184,7 @@ export function MobileNavMenu({
           </button>
         ) : (
           <Link
-            href="/auth/signup"
+            href="/auth/login"
             onClick={onClose}
             className="bg-primary text-primary-foreground hover:bg-primary/90 mt-2 flex w-full cursor-pointer justify-center rounded-lg px-4 py-2.5 text-sm font-bold transition-all active:scale-95"
           >
