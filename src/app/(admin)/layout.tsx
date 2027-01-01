@@ -5,6 +5,8 @@ import "@/features/admin/admin.css";
 import { AdminShell } from "@/features/admin/components/admin-shell";
 import { getAdminSession } from "@/features/admin/lib/server-session";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: { default: "Admin | Dream College", template: "%s | Dream College Admin" },
   description: "Dream College administration",
