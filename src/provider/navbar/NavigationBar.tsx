@@ -80,8 +80,8 @@ function NavigationBar({ children }: { children?: React.ReactNode }) {
       <div
         className={cn(
           // Layout
-          "relative flex h-16 w-full min-w-80 flex-col items-center justify-start",
-          "rounded-full sm:w-11/12 md:h-18 xl:w-9/12 xl:min-w-280",
+          "relative flex h-14 w-full flex-col items-center justify-start",
+          "rounded-full sm:h-16 sm:w-11/12 md:h-18 xl:w-9/12 xl:min-w-280",
 
           // Light mode - Glassmorphism
           "border-nav-border/80 border",
@@ -96,9 +96,9 @@ function NavigationBar({ children }: { children?: React.ReactNode }) {
       >
         {/* Top Center Tab (LOGO AND TITLE) */}
         {/* Top Center Tab (LOGO AND TITLE) */}
-        <div className="grid w-full flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 py-1 sm:px-5">
+        <div className="grid w-full flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 px-2.5 py-1 sm:gap-2 sm:px-5">
           {/* 1. Left Section */}
-          <div className="flex w-full items-center justify-start">
+          <div className="flex min-w-0 w-full items-center justify-start">
             <section className="hidden w-full items-center justify-between xl:flex">
               <NavLinksGroup
                 links={NAV_LINKS.slice(3)}
@@ -115,19 +115,19 @@ function NavigationBar({ children }: { children?: React.ReactNode }) {
           </div>
 
           {/* 2. Center Brand Tab */}
-          <Link href={"/"}>
+          <Link href={"/"} className="flex shrink-0 items-center justify-center">
             <div className="flex w-fit items-center justify-center">
               {/* <NavBrandTab /> */}
               <DreamLogo
                 width={180}
                 height={42}
-                className="w-36 sm:w-40 md:w-44"
+                className="w-28 sm:w-40 md:w-44"
               />
             </div>
           </Link>
 
           {/* 3. Right Section */}
-          <section className="flex w-full items-center justify-end gap-2 lg:gap-5 xl:justify-evenly">
+          <section className="flex min-w-0 w-full items-center justify-end gap-1.5 sm:gap-2 lg:gap-5 xl:justify-evenly">
             <NavLinksGroup
               links={NAV_LINKS.slice(0, 3)}
               pathname={pathname}

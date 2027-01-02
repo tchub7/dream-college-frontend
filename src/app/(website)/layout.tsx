@@ -51,6 +51,11 @@ const splineSansMono = Spline_Sans_Mono({
 export const metadata: Metadata = {
   title: "Dream Defence Academy",
   description: "Dream Defence Academy website",
+  icons: {
+    icon: "/college-logo/favicon.png",
+    shortcut: "/college-logo/favicon.png",
+    apple: "/college-logo/favicon.png",
+  },
 };
 
 // -------------------------------------------------

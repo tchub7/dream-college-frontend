@@ -43,17 +43,17 @@ export function MobileNavButton({ isOpen, onToggle }: MobileNavButtonProps) {
       aria-controls="mobile-nav-menu"
       aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
       className={cn(
-        "border-nav-border/60 bg-surface/90 text-foreground inline-flex cursor-pointer items-center gap-1.5 rounded-full border py-0.5 pr-0.5 pl-3 shadow-sm transition-all duration-200",
+        "border-nav-border/60 bg-surface/90 text-foreground inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border py-0.5 pr-0.5 pl-2.5 shadow-sm transition-all duration-200 sm:h-9 sm:gap-1.5 sm:pl-3",
         "hover:border-primary/40 hover:bg-surface active:scale-[0.96]",
         "focus-visible:ring-brand-gold focus-visible:ring-2 focus-visible:outline-none",
       )}
     >
-      <span className="text-xs font-bold tracking-wide uppercase transition-opacity duration-200">
+      <span className="text-[11px] font-bold tracking-wide whitespace-nowrap uppercase transition-opacity duration-200 sm:text-xs">
         {isOpen ? "close" : "more"}
       </span>
       <span
         className={cn(
-          "relative inline-flex size-8 items-center justify-center rounded-full border border-white/15",
+          "relative inline-flex size-7 items-center justify-center rounded-full border border-white/15 sm:size-8",
           "bg-brand-navy text-white",
           "shadow-[3px_3px_8px_rgba(15,36,77,0.22),inset_0_1px_0_rgba(255,255,255,0.12)]",
           "transition-all duration-300 ease-out",
@@ -62,7 +62,7 @@ export function MobileNavButton({ isOpen, onToggle }: MobileNavButtonProps) {
       >
         <Menu
           className={cn(
-            "absolute size-4.5 transition-all duration-300",
+            "absolute size-3.5 transition-all duration-300 sm:size-4",
             isOpen
               ? "scale-0 rotate-90 opacity-0"
               : "scale-100 rotate-0 opacity-100",
@@ -72,7 +72,7 @@ export function MobileNavButton({ isOpen, onToggle }: MobileNavButtonProps) {
         />
         <X
           className={cn(
-            "absolute size-4.5 transition-all duration-300",
+            "absolute size-3.5 transition-all duration-300 sm:size-4",
             isOpen
               ? "scale-100 -rotate-90 opacity-100"
               : "scale-0 rotate-90 opacity-0",

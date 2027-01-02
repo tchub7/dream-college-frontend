@@ -24,6 +24,11 @@ export const metadata: Metadata = {
   title: "Sign In | DREAM COLLEGE",
   description:
     "Sign in securely to the DREAM COLLEGE student and applicant portal.",
+  icons: {
+    icon: "/college-logo/favicon.png",
+    shortcut: "/college-logo/favicon.png",
+    apple: "/college-logo/favicon.png",
+  },
 };
 
 export default function UserAuthLayout({

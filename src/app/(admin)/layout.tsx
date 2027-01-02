@@ -11,6 +11,11 @@ export const instant = false;
 export const metadata: Metadata = {
   title: { default: "Admin | Dream College", template: "%s | Dream College Admin" },
   description: "Dream College administration",
+  icons: {
+    icon: "/college-logo/favicon.png",
+    shortcut: "/college-logo/favicon.png",
+    apple: "/college-logo/favicon.png",
+  },
 };
 
 export default async function AdminRootLayout({

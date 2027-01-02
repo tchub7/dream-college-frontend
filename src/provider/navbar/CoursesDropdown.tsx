@@ -101,18 +101,18 @@ export function CoursesDropdown({
         aria-haspopup="menu"
         aria-controls="mobile-courses-menu"
         className={cn(
-          "text-primary-foreground bg-primary hover:bg-primary-hover flex w-fit cursor-pointer items-center justify-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide uppercase shadow-sm transition-all duration-200 active:scale-[0.96] sm:text-sm",
+          "text-primary-foreground bg-primary hover:bg-primary-hover flex h-8 w-fit max-w-full cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 text-[11px] font-bold tracking-wide whitespace-nowrap uppercase shadow-sm transition-all duration-200 active:scale-[0.96] sm:h-9 sm:px-3.5 sm:text-xs",
           "focus-visible:ring-brand-gold focus-visible:ring-2 focus-visible:outline-none",
           isOpen && "ring-brand-gold/70 ring-2",
         )}
       >
         <span>courses</span>
         <ChevronsDown
-          size={15}
-          strokeWidth={2.3}
+          size={13}
+          strokeWidth={2.4}
           aria-hidden="true"
           className={cn(
-            "shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            "shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:size-3.5",
             isOpen ? "rotate-180" : "rotate-0",
           )}
         />
