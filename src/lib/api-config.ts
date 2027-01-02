@@ -1,8 +1,18 @@
 const DEFAULT_LOCAL_API_URL = "http://localhost:4000";
 const DEFAULT_PROD_API_URL = "https://dream-college-backend.onrender.com";
 
+/**
+ * In the browser, route API calls through the same origin (next.config.ts rewrites)
+ * so session cookies stay 100% first-party across Vercel, localhost, and Dev Tunnels.
+ * On the server (SSR), call the backend origin directly.
+ */
 export function getApiBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  const configured =
+    process.env.BACKEND_API_URL?.trim() ||
+    process.env.NEXT_PUBLIC_API_URL?.trim();
   if (configured) {
     return configured.replace(/\/+$/, "");
   }

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { z } from "zod";
-import { ArrowRight, LoaderCircle, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowRight, LoaderCircle, ShieldCheck } from "lucide-react";
 import { authClient } from "@/auth/AuthClient";
 
 const loginSchema = z.object({
@@ -11,8 +11,18 @@ const loginSchema = z.object({
   password: z.string().min(1, "Enter your password."),
 });
 
+const REASON_MESSAGES: Record<string, string> = {
+  "session-missing":
+    "No active admin session cookie was found. Please sign in again (cookies are now routed first-party through this domain).",
+  "session-error":
+    "Could not verify your previous session with the authentication service. Please sign in again.",
+};
+
 export function AdminLoginForm() {
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  const reasonKey = searchParams.get("reason") ?? "";
+  const redirectNotice = REASON_MESSAGES[reasonKey] ?? null;
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -35,13 +45,45 @@ export function AdminLoginForm() {
         fetchOptions: { credentials: "include" },
       });
       if (result.error) {
-        setError(result.error.message || "Unable to sign in with these details.");
+        const meta = [
+          result.error.status ? `HTTP ${result.error.status}` : null,
+          result.error.code ? String(result.error.code) : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        const baseMsg =
+          result.error.message || "Unable to sign in with these details.";
+        setError(meta ? `${baseMsg} (${meta})` : baseMsg);
         return;
       }
-      router.replace("/admin");
-      router.refresh();
-    } catch {
-      setError("The sign in service is unavailable. Try again in a moment.");
+
+      const signedInUser = result.data?.user as
+        | { role?: string; isActive?: boolean }
+        | undefined;
+      if (
+        signedInUser?.role &&
+        signedInUser.role !== "ADMIN" &&
+        signedInUser.role !== "SUPER_ADMIN"
+      ) {
+        setError(
+          `This account has role "${signedInUser.role}". Only ADMIN or SUPER_ADMIN accounts can open the admin panel.`,
+        );
+        await authClient.signOut({ fetchOptions: { credentials: "include" } });
+        return;
+      }
+      if (signedInUser?.isActive === false) {
+        setError(
+          "This administrator account is inactive. Contact a super administrator.",
+        );
+        await authClient.signOut({ fetchOptions: { credentials: "include" } });
+        return;
+      }
+
+      window.location.assign("/admin");
+    } catch (caught: unknown) {
+      const detail =
+        caught instanceof Error ? caught.message : "Network request failed.";
+      setError(`Sign in failed: ${detail}`);
     } finally {
       setPending(false);
     }
@@ -49,6 +91,16 @@ export function AdminLoginForm() {
 
   return (
     <form onSubmit={(event) => void submit(event)} className="mt-8 space-y-5">
+      {redirectNotice && !error && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs leading-5 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{redirectNotice}</span>
+        </div>
+      )}
+
       <div className="space-y-2">
         <label htmlFor="email" className="text-sm font-medium">Email address</label>
         <input
@@ -78,9 +130,13 @@ export function AdminLoginForm() {
         />
       </div>
       {error && (
-        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
       )}
       <button
         type="submit"
@@ -104,7 +160,9 @@ export function AdminLoginPage() {
         <p className="mt-7 text-xs font-semibold tracking-[0.18em] text-primary uppercase">Dream College</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Admin sign in</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">Sign in with your administrator account to continue.</p>
-        <AdminLoginForm />
+        <Suspense fallback={<div className="mt-8 h-48 animate-pulse rounded-xl bg-muted" />}>
+          <AdminLoginForm />
+        </Suspense>
       </section>
     </main>
   );

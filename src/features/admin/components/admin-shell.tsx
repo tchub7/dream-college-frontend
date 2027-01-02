@@ -43,7 +43,7 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
-  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const { data: session, isPending: sessionPending, error: sessionError } = authClient.useSession();
   const collapsed = useAdminUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useAdminUiStore((state) => state.toggleSidebar);
   const mobileOpen = useAdminUiStore((state) => state.mobileOpen);
@@ -82,15 +82,11 @@ export function AdminShell({
   }, [pathname, setMobileOpen]);
 
   useEffect(() => {
-    if (initialUser || sessionPending) return;
+    if (initialUser || sessionPending || sessionError) return;
     if (!user) {
-      router.replace("/admin/login");
-      return;
+      router.replace("/admin/login?reason=session-missing");
     }
-    if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
-      router.replace("/");
-    }
-  }, [initialUser, sessionPending, user, router]);
+  }, [initialUser, sessionPending, sessionError, user, router]);
 
   async function signOut(): Promise<void> {
     setSigningOut(true);
@@ -119,13 +115,71 @@ export function AdminShell({
     );
   }
 
-  if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) {
+  if (!initialUser && sessionError) {
+    const errorStatus =
+      "status" in sessionError && sessionError.status
+        ? ` (HTTP ${String(sessionError.status)})`
+        : "";
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12 text-foreground">
+        <section className="w-full max-w-md rounded-2xl border border-border bg-card p-7 text-center shadow-sm">
+          <div className="mx-auto flex size-11 items-center justify-center rounded-2xl bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300" aria-hidden="true">!</div>
+          <h1 className="mt-5 text-xl font-semibold tracking-tight">Could not verify session{errorStatus}</h1>
+          <p className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 font-mono text-xs text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+            {sessionError.message || "The authentication service could not be reached."}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="h-10 rounded-xl border border-border bg-card px-4 text-sm font-medium hover:bg-muted"
+            >
+              Retry
+            </button>
+            <Link
+              href="/admin/login?reason=session-error"
+              className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+            >
+              Go to sign in
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (!user) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-5 text-foreground">
         <div className="flex flex-col items-center gap-3 text-center">
           <LoaderCircle className="size-6 animate-spin text-primary" aria-hidden="true" />
-          <p className="text-sm text-muted-foreground">Redirecting…</p>
+          <p className="text-sm text-muted-foreground">Redirecting to admin sign in…</p>
+          <Link href="/admin/login" className="text-xs font-semibold text-primary hover:underline">
+            Click here if not redirected
+          </Link>
         </div>
+      </main>
+    );
+  }
+
+  if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12 text-foreground">
+        <section className="w-full max-w-md rounded-2xl border border-border bg-card p-7 text-center shadow-sm">
+          <div className="mx-auto flex size-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" aria-hidden="true">!</div>
+          <h1 className="mt-5 text-xl font-semibold tracking-tight">Admin access required</h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            You are signed in as <strong>{user.email ?? user.name}</strong> with role <strong>{user.role}</strong>. Only ADMIN or SUPER_ADMIN accounts can open this dashboard.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+            <Link href="/" className="inline-flex h-10 items-center rounded-xl border border-border bg-card px-4 text-sm font-medium hover:bg-muted">
+              Back to Home
+            </Link>
+            <button type="button" onClick={() => void signOut()} disabled={signingOut} className="h-10 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">
+              {signingOut ? "Signing out…" : "Sign out"}
+            </button>
+          </div>
+        </section>
       </main>
     );
   }
