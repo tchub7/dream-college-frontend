@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  LoaderCircle,
   LogOut,
   Menu,
   Moon,
@@ -37,11 +38,12 @@ function subscribeToNothing(): () => void {
 
 export function AdminShell({
   children,
-  user,
-}: Readonly<{ children: React.ReactNode; user: AdminSessionUser }>) {
+  user: initialUser,
+}: Readonly<{ children: React.ReactNode; user?: AdminSessionUser }>) {
   const pathname = usePathname();
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const collapsed = useAdminUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useAdminUiStore((state) => state.toggleSidebar);
   const mobileOpen = useAdminUiStore((state) => state.mobileOpen);
@@ -55,17 +57,40 @@ export function AdminShell({
   );
   const [signingOut, setSigningOut] = useState(false);
 
+  const rawSessionUser = session?.user as
+    | (NonNullable<typeof session>["user"] & { role?: string; isActive?: boolean })
+    | undefined;
+
+  const user = useMemo<AdminSessionUser | null>(() => {
+    if (initialUser) return initialUser;
+    if (!rawSessionUser) return null;
+    return {
+      id: rawSessionUser.id,
+      name: rawSessionUser.name || "Administrator",
+      email: rawSessionUser.email ?? null,
+      role:
+        rawSessionUser.role === "SUPER_ADMIN" ||
+        rawSessionUser.role === "ADMIN"
+          ? rawSessionUser.role
+          : "USER",
+      isActive: rawSessionUser.isActive ?? true,
+    };
+  }, [initialUser, rawSessionUser]);
+
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname, setMobileOpen]);
 
-  const items = visibleAdminNavigation(user.role);
-  const activeItem = adminNavigationByLength.find(
-    (item) =>
-      item.href === pathname ||
-      (item.href !== "/admin" && pathname.startsWith(`${item.href}/`)),
-  );
-  const pageTitle = activeItem?.label ?? "Administration";
+  useEffect(() => {
+    if (initialUser || sessionPending) return;
+    if (!user) {
+      router.replace("/admin/login");
+      return;
+    }
+    if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
+      router.replace("/");
+    }
+  }, [initialUser, sessionPending, user, router]);
 
   async function signOut(): Promise<void> {
     setSigningOut(true);
@@ -80,6 +105,53 @@ export function AdminShell({
       setSigningOut(false);
     }
   }
+
+  if (!initialUser && (!mounted || sessionPending)) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-5 text-foreground">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <LoaderCircle className="size-7 animate-spin text-primary" aria-hidden="true" />
+          <p className="text-sm font-medium text-muted-foreground">
+            Verifying administrator session…
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-5 text-foreground">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <LoaderCircle className="size-6 animate-spin text-primary" aria-hidden="true" />
+          <p className="text-sm text-muted-foreground">Redirecting…</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!user.isActive) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12 text-foreground">
+        <section className="w-full max-w-md rounded-2xl border border-border bg-card p-7 text-center shadow-sm">
+          <div className="mx-auto flex size-11 items-center justify-center rounded-2xl bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300" aria-hidden="true">!</div>
+          <h1 className="mt-5 text-xl font-semibold tracking-tight">Account access is paused</h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">This administrator account is inactive. Contact a super administrator for help.</p>
+          <button type="button" onClick={() => void signOut()} disabled={signingOut} className="mt-6 h-10 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">
+            {signingOut ? "Signing out…" : "Sign in to another account"}
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  const items = visibleAdminNavigation(user.role);
+  const activeItem = adminNavigationByLength.find(
+    (item) =>
+      item.href === pathname ||
+      (item.href !== "/admin" && pathname.startsWith(`${item.href}/`)),
+  );
+  const pageTitle = activeItem?.label ?? "Administration";
 
   const sidebar = (
     <div className="flex h-full flex-col">
