@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -15,9 +15,13 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { authClient } from "@/auth/AuthClient";
-import { adminNavigation, visibleAdminNavigation } from "@/features/admin/config/nav";
+import {
+  adminNavigationByLength,
+  visibleAdminNavigation,
+} from "@/features/admin/config/nav";
 import { cn } from "@/features/admin/lib/cn";
 import type { AdminSessionUser } from "@/features/admin/lib/server-session";
+import { useAdminUiStore } from "@/features/admin/store/use-admin-ui-store";
 
 export const AdminIdentityContext = createContext<AdminSessionUser | null>(null);
 
@@ -27,6 +31,10 @@ export function useAdminIdentity(): AdminSessionUser {
   return user;
 }
 
+function subscribeToNothing(): () => void {
+  return () => {};
+}
+
 export function AdminShell({
   children,
   user,
@@ -34,24 +42,29 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const collapsed = useAdminUiStore((state) => state.sidebarCollapsed);
+  const toggleSidebar = useAdminUiStore((state) => state.toggleSidebar);
+  const mobileOpen = useAdminUiStore((state) => state.mobileOpen);
+  const setMobileOpen = useAdminUiStore((state) => state.setMobileOpen);
+  const accessDenied = useAdminUiStore((state) => state.accessDenied);
+  const resetTransient = useAdminUiStore((state) => state.resetTransient);
+  const mounted = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
   const [signingOut, setSigningOut] = useState(false);
-  const [accessDenied, setAccessDenied] = useState(false);
 
-  useEffect(() => setMounted(true), []);
-  useEffect(() => setMobileOpen(false), [pathname]);
   useEffect(() => {
-    const showAccessDenied = () => setAccessDenied(true);
-    window.addEventListener("admin:access-denied", showAccessDenied);
-    return () => window.removeEventListener("admin:access-denied", showAccessDenied);
-  }, []);
+    setMobileOpen(false);
+  }, [pathname, setMobileOpen]);
 
   const items = visibleAdminNavigation(user.role);
-  const activeItem = [...adminNavigation]
-    .sort((a, b) => b.href.length - a.href.length)
-    .find((item) => item.href === pathname || (item.href !== "/admin" && pathname.startsWith(`${item.href}/`)));
+  const activeItem = adminNavigationByLength.find(
+    (item) =>
+      item.href === pathname ||
+      (item.href !== "/admin" && pathname.startsWith(`${item.href}/`)),
+  );
   const pageTitle = activeItem?.label ?? "Administration";
 
   async function signOut(): Promise<void> {
@@ -61,6 +74,7 @@ export function AdminShell({
     } catch {
       // Still send the browser to the sign-in page when the auth service is unreachable.
     } finally {
+      resetTransient();
       router.replace("/admin/login");
       router.refresh();
       setSigningOut(false);
@@ -140,7 +154,7 @@ export function AdminShell({
         </button>
         <button
           type="button"
-          onClick={() => setCollapsed((value) => !value)}
+          onClick={toggleSidebar}
           className="mt-1 hidden h-9 w-full items-center justify-center rounded-lg text-muted-foreground hover:bg-muted lg:flex"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 
 import {
   CheckCircle2,
@@ -13,10 +14,12 @@ import {
   Trophy,
   Award,
   ArrowUpRight,
+  MessageSquareText,
   Sparkles,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useLeadCapture } from "@/provider/leads/LeadCaptureProvider";
 
 /* -------------------------------------------------------------------------- */
 /*                                    TYPES                                   */
@@ -199,7 +202,10 @@ function SectionHeader({
 
 function CampusCard({ campus }: { campus: CampusPreview }) {
   return (
-    <article className="group bg-card border-border/70 overflow-hidden rounded-2xl border p-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <Link
+      href="/gallery"
+      className="group bg-card border-border/70 block overflow-hidden rounded-2xl border p-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+    >
       <div className="relative">
         <ImagePlaceholder
           fileName={campus.imageName}
@@ -218,7 +224,7 @@ function CampusCard({ campus }: { campus: CampusPreview }) {
 
         <ArrowUpRight className="text-muted-foreground size-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </div>
-    </article>
+    </Link>
   );
 }
 
@@ -332,6 +338,8 @@ function ContactFooter() {
 /* -------------------------------------------------------------------------- */
 
 export default function DsatAdmissions(): React.JSX.Element {
+  const { openEnquiry } = useLeadCapture();
+
   return (
     <section
       id="dsat-admissions"
@@ -358,13 +366,19 @@ export default function DsatAdmissions(): React.JSX.Element {
             </p>
 
             <div className="mt-8 flex flex-wrap justify-center gap-2 lg:justify-start">
-              {["IIT-JEE", "NDA", "NEET", "EAPCET"].map((item) => (
-                <span
-                  key={item}
-                  className="border-border bg-muted/50 rounded-full border px-4 py-2 text-xs font-bold sm:text-sm"
+              {[
+                { label: "IIT-JEE", href: "/career/neet-jee" },
+                { label: "NDA", href: "/career/army" },
+                { label: "NEET", href: "/career/neet-jee" },
+                { label: "EAPCET", href: "/career/neet-jee" },
+              ].map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="border-border bg-muted/50 hover:border-primary/50 hover:text-primary rounded-full border px-4 py-2 text-xs font-bold transition-colors sm:text-sm"
                 >
-                  {item}
-                </span>
+                  {item.label}
+                </Link>
               ))}
             </div>
           </div>
@@ -387,6 +401,23 @@ export default function DsatAdmissions(): React.JSX.Element {
               <p className="text-muted-foreground mt-1 text-sm">
                 MPC, BiPC, CEC, MEC
               </p>
+            </div>
+
+            <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:justify-center">
+              <button
+                type="button"
+                onClick={() => openEnquiry("dsat")}
+                className="bg-brand-gold text-brand-navy-deep hover:bg-brand-gold-hover inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold shadow-xs transition active:scale-[0.98]"
+              >
+                <MessageSquareText className="size-4" />
+                Quick Enquiry
+              </button>
+              <Link
+                href="/career#admission-form"
+                className="border-border bg-surface text-foreground hover:bg-muted inline-flex h-11 items-center justify-center rounded-xl border px-5 text-sm font-semibold transition"
+              >
+                Apply Now
+              </Link>
             </div>
           </div>
         </div>
@@ -501,6 +532,15 @@ export default function DsatAdmissions(): React.JSX.Element {
                       <FeatureItemCard key={point} title={point} id={point} />
                     ))}
                   </ul>
+
+                  <button
+                    type="button"
+                    onClick={() => openEnquiry("dsat")}
+                    className="bg-primary text-primary-foreground hover:bg-primary-hover inline-flex h-10 w-fit items-center gap-2 rounded-xl px-5 text-xs font-bold shadow-xs transition active:scale-[0.98] sm:text-sm"
+                  >
+                    Register for D-SAT
+                    <ArrowUpRight className="size-4" />
+                  </button>
                 </div>
               </div>
             </div>

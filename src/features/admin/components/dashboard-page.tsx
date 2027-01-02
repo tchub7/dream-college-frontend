@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import {
   ArrowRight,
   FileUp,
@@ -10,8 +9,8 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { adminApi, AdminApiError } from "@/features/admin/lib/api-client";
-import type { DashboardOverview } from "@/features/admin/lib/types";
+import { useAdminOverview } from "@/features/admin/hooks/use-admin-queries";
+import { AdminApiError } from "@/features/admin/lib/api-client";
 
 const metrics = [
   { key: "totalUsers", title: "Total users", detail: "All registered accounts", icon: Users },
@@ -25,21 +24,16 @@ function dateLabel(date: Date): string {
 }
 
 export function DashboardPage() {
-  const [overview, setOverview] = useState<DashboardOverview | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let current = true;
-    void adminApi.getOverview()
-      .then((data) => { if (current) setOverview(data); })
-      .catch((reason: unknown) => {
-        if (!current) return;
-        setError(reason instanceof AdminApiError ? reason.message : "Could not load the dashboard right now.");
-      })
-      .finally(() => { if (current) setLoading(false); });
-    return () => { current = false; };
-  }, []);
+  const {
+    data: overview,
+    isPending: loading,
+    error: queryError,
+  } = useAdminOverview();
+  const error = queryError
+    ? queryError instanceof AdminApiError
+      ? queryError.message
+      : "Could not load the dashboard right now."
+    : null;
 
   return (
     <div className="space-y-7">

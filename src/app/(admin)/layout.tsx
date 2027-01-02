@@ -4,6 +4,7 @@ import { ThemeProvider } from "next-themes";
 import "@/features/admin/admin.css";
 import { AdminShell } from "@/features/admin/components/admin-shell";
 import { getAdminSession } from "@/features/admin/lib/server-session";
+import { QueryProvider } from "@/provider/query/QueryProvider";
 
 export const instant = false;
 
@@ -39,7 +40,9 @@ export default async function AdminRootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <AdminShell user={user}>{children}</AdminShell>
+          <QueryProvider>
+            <AdminShell user={user}>{children}</AdminShell>
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>

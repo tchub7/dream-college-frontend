@@ -30,9 +30,14 @@ import {
 } from "@/components/ui/select";
 import { COUNTRY_CODES } from "@/features/auth/config/legal";
 import {
-  acknowledgePreAuthConsent,
+  useAcknowledgeConsent,
+  useAuthCapabilities,
+} from "@/features/auth/hooks/use-auth-queries";
+import {
   AuthApiRequestError,
+  FALLBACK_CAPABILITIES,
 } from "@/features/auth/lib/auth-api";
+import { useAuthUiStore } from "@/features/auth/store/use-auth-ui-store";
 import {
   emailLoginSchema,
   emailRegisterSchema,
@@ -46,31 +51,27 @@ import {
 type EmailViewMode = "login" | "register" | "forgot";
 
 interface EmailLoginFormProps {
-  consentAccepted: boolean;
-  forgotPasswordEnabled: boolean;
-  forgotPasswordNotice?: string;
-  termsVersion: string;
-  privacyPolicyVersion: string;
-  onConsentBlocked: () => void;
   onAuthSuccess: () => void;
-  onError: (message: string) => void;
-  onClearError: () => void;
 }
 
-export function EmailLoginForm({
-  consentAccepted,
-  forgotPasswordEnabled,
-  forgotPasswordNotice,
-  termsVersion,
-  privacyPolicyVersion,
-  onConsentBlocked,
-  onAuthSuccess,
-  onError,
-  onClearError,
-}: EmailLoginFormProps) {
+export function EmailLoginForm({ onAuthSuccess }: EmailLoginFormProps) {
   const [mode, setMode] = useState<EmailViewMode>("login");
   const [showPassword, setShowPassword] = useState(false);
   const [forgotSentTo, setForgotSentTo] = useState<string | null>(null);
+  const { data: capabilities = FALLBACK_CAPABILITIES } = useAuthCapabilities();
+  const acknowledgeConsent = useAcknowledgeConsent();
+  const consentAccepted = useAuthUiStore((state) => state.consentAccepted);
+  const blockForConsent = useAuthUiStore((state) => state.blockForConsent);
+  const setAuthError = useAuthUiStore((state) => state.setAuthError);
+  const clearAuthError = useAuthUiStore((state) => state.clearAuthError);
+
+  const forgotPasswordEnabled = capabilities.forgotPasswordEnabled;
+  const forgotPasswordNotice = capabilities.missingIntegrations?.emailOtp;
+  const termsVersion = capabilities.termsVersion;
+  const privacyPolicyVersion = capabilities.privacyPolicyVersion;
+  const onConsentBlocked = blockForConsent;
+  const onError = setAuthError;
+  const onClearError = clearAuthError;
 
   const loginForm = useForm<EmailLoginValues>({
     resolver: zodResolver(emailLoginSchema),
@@ -108,7 +109,10 @@ export function EmailLoginForm({
     }
 
     try {
-      await acknowledgePreAuthConsent({ termsVersion, privacyPolicyVersion });
+      await acknowledgeConsent.mutateAsync({
+        termsVersion,
+        privacyPolicyVersion,
+      });
 
       const result = await authClient.signIn.email({
         email: values.email,
@@ -141,7 +145,10 @@ export function EmailLoginForm({
     const e164Mobile = toE164Phone(values.countryCode, values.mobile);
 
     try {
-      await acknowledgePreAuthConsent({ termsVersion, privacyPolicyVersion });
+      await acknowledgeConsent.mutateAsync({
+        termsVersion,
+        privacyPolicyVersion,
+      });
 
       const result = await authClient.signUp.email({
         name: values.name,

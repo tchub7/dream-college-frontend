@@ -38,19 +38,20 @@ const socialLinks = [
 const navigationLinks = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
-  { label: "Career Booklet", href: "/career" },
-  { label: "Admissions", href: "/admissions" },
-  { label: "Results", href: "/results" },
+  { label: "Career Tracks", href: "/career" },
+  { label: "Admissions", href: "/career#admission-form" },
+  { label: "Notifications", href: "/notifications" },
+  { label: "Gallery", href: "/gallery" },
   { label: "Contact Us", href: "/contact" },
 ];
 
 const courses = [
-  { label: "National Defence Academy", href: "/courses/nda" },
-  { label: "Indian Air Force", href: "/courses/air-force" },
-  { label: "Indian Coast Guard", href: "/courses/coast-guard" },
-  { label: "Indian Army", href: "/courses/army" },
-  { label: "MNS Coaching", href: "/courses/mns" },
-  { label: "SSB Coaching", href: "/courses/ssb" },
+  { label: "National Defence Academy", href: "/career/army" },
+  { label: "Indian Air Force", href: "/career/airforce" },
+  { label: "Indian Navy & Coast Guard", href: "/career/navy" },
+  { label: "Indian Army", href: "/career/army" },
+  { label: "NEET UG (BiPC)", href: "/career/neet-jee" },
+  { label: "IIT-JEE & TG-EAPCET", href: "/career/neet-jee" },
 ];
 
 export default function Footer() {
@@ -117,9 +118,12 @@ export default function Footer() {
                   </p>
 
                   <div className="space-y-1 text-sm text-zinc-400">
-                    <p>+91 6888561111</p>
-                    <p>+91 7803868666</p>
-                    <p>+91 7803996666</p>
+                    <a href="tel:+917803886666" className="block transition-colors hover:text-white">
+                      +91 78038 86666
+                    </a>
+                    <a href="tel:+917803996666" className="block transition-colors hover:text-white">
+                      +91 78039 96666
+                    </a>
                   </div>
                 </div>
               </div>

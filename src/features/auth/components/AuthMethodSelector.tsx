@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound, Mail } from "lucide-react";
+import { AtSign, Mail } from "lucide-react";
 
 export type AuthMethod = "password" | "email-otp";
 
@@ -20,9 +20,9 @@ export function AuthMethodSelector({
     label: string;
     icon: typeof Mail;
   }> = [
-    { id: "password", label: "Password", icon: KeyRound },
-    { id: "email-otp", label: "Email OTP", icon: Mail },
-  ];
+      { id: "password", label: "Email", icon: Mail },
+      { id: "email-otp", label: "Email OTP", icon: AtSign },
+    ];
 
   return (
     <div

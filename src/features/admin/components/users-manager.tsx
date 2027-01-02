@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -14,7 +14,12 @@ import {
   UserRoundX,
   X,
 } from "lucide-react";
-import { AdminApiError, adminApi } from "@/features/admin/lib/api-client";
+import {
+  useAdminUsers,
+  useCreateAdminUser,
+  useUpdateAdminUser,
+} from "@/features/admin/hooks/use-admin-queries";
+import { AdminApiError } from "@/features/admin/lib/api-client";
 import { createUserSchema, type AdminRole, type AdminUser, type CreateUserInput } from "@/features/admin/lib/types";
 import { useAdminIdentity } from "@/features/admin/components/admin-shell";
 
@@ -76,46 +81,45 @@ export function UsersManager() {
     getServerCreateQueryFlag,
   );
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [activeFilter, setActiveFilter] = useState("");
   const [page, setPage] = useState(1);
-  const [users, setUsers] = useState<AdminUser[]>([]);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [dismissedQueryCreate, setDismissedQueryCreate] = useState(false);
   const [detailUser, setDetailUser] = useState<AdminUser | null>(null);
   const [rowAction, setRowAction] = useState<RowAction | null>(null);
-  const [savingAction, setSavingAction] = useState(false);
   const showCreateDialog = createOpen || (openFromQuery && !dismissedQueryCreate);
 
-  const loadUsers = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await adminApi.listUsers({
-        page,
-        pageSize: 10,
-        search: search.trim() || undefined,
-        role: roleFilter || undefined,
-        isActive: activeFilter === "true" ? true : activeFilter === "false" ? false : undefined,
-      });
-      setUsers(result.items);
-      setTotal(result.total);
-      setTotalPages(result.totalPages);
-    } catch (reason: unknown) {
-      setError(reason instanceof AdminApiError ? reason.message : "Could not load users right now.");
-    } finally {
-      setLoading(false);
-    }
-  }, [activeFilter, page, roleFilter, search]);
-
   useEffect(() => {
-    const timer = window.setTimeout(() => { void loadUsers(); }, search ? 250 : 0);
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search);
+    }, search ? 250 : 0);
     return () => window.clearTimeout(timer);
-  }, [loadUsers, search]);
+  }, [search]);
+
+  const usersQuery = useAdminUsers({
+    page,
+    pageSize: 10,
+    search: debouncedSearch,
+    role: roleFilter,
+    isActive: activeFilter,
+  });
+  const updateUserMutation = useUpdateAdminUser();
+
+  const users = usersQuery.data?.items ?? [];
+  const total = usersQuery.data?.total ?? 0;
+  const totalPages = usersQuery.data?.totalPages ?? 0;
+  const loading = usersQuery.isPending;
+  const queryError = usersQuery.error
+    ? usersQuery.error instanceof AdminApiError
+      ? usersQuery.error.message
+      : "Could not load users right now."
+    : null;
+  const error = actionError ?? queryError;
+  const setError = setActionError;
+  const savingAction = updateUserMutation.isPending;
 
   function closeCreateDialog(): void {
     setCreateOpen(false);
@@ -125,19 +129,16 @@ export function UsersManager() {
 
   async function confirmRowAction(): Promise<void> {
     if (!rowAction) return;
-    setSavingAction(true);
+    setActionError(null);
     try {
       const patch = rowAction.kind === "role"
         ? { role: rowAction.role }
         : { isActive: rowAction.isActive };
-      const updated = await adminApi.updateUser(rowAction.user.id, patch);
-      setUsers((current) => current.map((user) => user.id === updated.id ? updated : user));
+      await updateUserMutation.mutateAsync({ id: rowAction.user.id, patch });
       setRowAction(null);
     } catch (reason: unknown) {
-      setError(reason instanceof AdminApiError ? reason.message : "Could not update this user.");
+      setActionError(reason instanceof AdminApiError ? reason.message : "Could not update this user.");
       setRowAction(null);
-    } finally {
-      setSavingAction(false);
     }
   }
 
@@ -227,7 +228,7 @@ export function UsersManager() {
         </div>
       </section>
 
-      {showCreateDialog && <CreateUserDialog canAssignSuperAdmin={canAssignSuperAdmin} onClose={closeCreateDialog} onCreated={(user) => { closeCreateDialog(); setUsers((current) => page === 1 ? [user, ...current].slice(0, 10) : current); setTotal((value) => value + 1); void loadUsers(); }} />}
+      {showCreateDialog && <CreateUserDialog canAssignSuperAdmin={canAssignSuperAdmin} onClose={closeCreateDialog} onCreated={closeCreateDialog} />}
       {detailUser && <UserDetailsDialog user={detailUser} onClose={() => setDetailUser(null)} />}
       {rowAction && (
         <ConfirmUserActionDialog action={rowAction} canAssignSuperAdmin={canAssignSuperAdmin} pending={savingAction} onClose={() => setRowAction(null)} onChangeRole={(role) => { if (rowAction.kind === "role") setRowAction({ ...rowAction, role }); }} onConfirm={() => void confirmRowAction()} />
@@ -240,11 +241,12 @@ function CreateUserDialog({
   canAssignSuperAdmin,
   onClose,
   onCreated,
-}: Readonly<{ canAssignSuperAdmin: boolean; onClose: () => void; onCreated: (user: AdminUser) => void }>) {
+}: Readonly<{ canAssignSuperAdmin: boolean; onClose: () => void; onCreated: () => void }>) {
+  const createUserMutation = useCreateAdminUser();
   const [values, setValues] = useState<CreateUserInput>({ name: "", email: "", password: "", role: "USER", mobile: "" });
   const [fieldErrors, setFieldErrors] = useState<Readonly<Record<string, string>>>({});
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const pending = createUserMutation.isPending;
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -259,9 +261,9 @@ function CreateUserDialog({
       return;
     }
     setFieldErrors({});
-    setPending(true);
     try {
-      onCreated(await adminApi.createUser(parsed.data));
+      await createUserMutation.mutateAsync(parsed.data);
+      onCreated();
     } catch (reason: unknown) {
       if (reason instanceof AdminApiError) {
         setFieldErrors(reason.fieldErrors);
@@ -269,8 +271,6 @@ function CreateUserDialog({
       } else {
         setError("Could not create this account right now.");
       }
-    } finally {
-      setPending(false);
     }
   }
 

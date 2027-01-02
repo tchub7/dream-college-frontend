@@ -1,7 +1,12 @@
-export interface NavLinkItem {
-  name: string;
-  href: string;
-}
+import {
+  House,
+  Bell,
+  Info,
+  Images,
+  BriefcaseBusiness,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 
 export const SCROLL_CONFIG = {
   /** Minimum px scroll delta before toggling visibility (frequency) */
@@ -15,21 +20,18 @@ export const SCROLL_CONFIG = {
   reverseDirection: false,
 } as const;
 
-import {
-  House,
-  Bell,
-  Info,
-  Images,
-  BriefcaseBusiness,
-  UserRound,
-  type LucideIcon,
-} from "lucide-react";
+export interface NavSubLinkItem {
+  name: string;
+  href: string;
+  description?: string;
+}
 
 export interface NavLinkItem {
   name: string;
   href: string;
   icon: LucideIcon;
   iconAnimation: string;
+  children?: readonly NavSubLinkItem[];
 }
 
 export const NAV_LINKS: readonly NavLinkItem[] = [
@@ -62,6 +64,28 @@ export const NAV_LINKS: readonly NavLinkItem[] = [
     href: "/career",
     icon: BriefcaseBusiness,
     iconAnimation: "group-hover:-translate-y-1 group-hover:scale-105",
+    children: [
+      {
+        name: "Indian Army",
+        href: "/career/army",
+        description: "NDA, TES, Agniveer, CDS & MNS",
+      },
+      {
+        name: "Indian Navy",
+        href: "/career/navy",
+        description: "NDA Naval, SSR, MR & Coast Guard",
+      },
+      {
+        name: "Indian Air Force",
+        href: "/career/airforce",
+        description: "NDA AF, Agniveer Vayu & AFCAT",
+      },
+      {
+        name: "NEET & IIT-JEE",
+        href: "/career/neet-jee",
+        description: "Integrated Inter + TG-EAPCET",
+      },
+    ],
   },
   {
     name: "Profile",

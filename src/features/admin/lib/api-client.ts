@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getApiBaseUrl } from "@/lib/api-config";
+import { useAdminUiStore } from "@/features/admin/store/use-admin-ui-store";
 import {
   adminUserSchema,
   adminUsersPageSchema,
@@ -60,7 +61,7 @@ function redirectForUnauthorized(status: number, code: string): void {
     window.location.assign("/admin/login");
   }
   if (status === 403 && typeof window !== "undefined" && (code === "FORBIDDEN" || code === "ACCOUNT_DEACTIVATED")) {
-    window.dispatchEvent(new Event("admin:access-denied"));
+    useAdminUiStore.getState().setAccessDenied(true);
   }
 }
 
@@ -191,6 +192,7 @@ function uploadFile(
 
 export const adminApi = {
   getOverview: (): Promise<DashboardOverview> => request("/overview", dashboardOverviewSchema),
+
   listUsers: (query: {
     page: number;
     pageSize: number;
@@ -199,13 +201,16 @@ export const adminApi = {
     isActive?: boolean;
   }): Promise<AdminUsersPage> =>
     request(`/users${encodeQuery(query)}`, adminUsersPageSchema),
+
   getUser: (id: string): Promise<AdminUser> =>
     request(`/users/${encodeURIComponent(id)}`, adminUserSchema),
+
   createUser: (input: CreateUserInput): Promise<AdminUser> =>
     request("/users", adminUserSchema, {
       method: "POST",
       body: JSON.stringify({ ...input, mobile: input.mobile || null }),
     }),
+
   updateUser: (
     id: string,
     patch: { role?: AdminUser["role"]; isActive?: boolean },
@@ -214,6 +219,7 @@ export const adminApi = {
       method: "PATCH",
       body: JSON.stringify(patch),
     }),
+
   listMedia: (): Promise<MediaPage> => request("/uploads", mediaPageSchema),
   uploadFile,
   deleteMedia: (id: string): Promise<void> =>

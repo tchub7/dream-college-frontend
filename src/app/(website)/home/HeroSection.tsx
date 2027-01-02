@@ -2,14 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MessageSquareText } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import AvatarStack from "@/provider/avater-stack/AvaterStack";
+import { useLeadCapture } from "@/provider/leads/LeadCaptureProvider";
 
 import campusImage from "../../../../public/dda-images/dream-campus.png";
 
 export default function HeroSection() {
+  const { openEnquiry } = useLeadCapture();
+
   return (
     <section
       className={cn(
@@ -151,13 +154,13 @@ export default function HeroSection() {
           {/* CTA Buttons */}
           <div
             className={cn(
-              "mt-6 flex w-full flex-col justify-center gap-3.5",
-              "sm:w-auto sm:flex-row sm:items-center",
+              "mt-6 flex w-full flex-col justify-center gap-3",
+              "sm:w-auto sm:flex-row sm:flex-wrap sm:items-center",
               "lg:mt-7 lg:justify-start",
             )}
           >
             <Link
-              href="/auth/signup"
+              href="/career#admission-form"
               className={cn(
                 "group bg-primary text-primary-foreground",
                 "shadow-primary/25 hover:bg-primary-hover",
@@ -179,7 +182,7 @@ export default function HeroSection() {
             </Link>
 
             <Link
-              href="/contact"
+              href="/career"
               className={cn(
                 "border-accent/60 bg-cta-courses text-cta-courses-foreground",
                 "hover:bg-cta-courses-hover hover:border-accent",
@@ -192,6 +195,22 @@ export default function HeroSection() {
             >
               View Courses
             </Link>
+
+            <button
+              type="button"
+              onClick={() => openEnquiry("website")}
+              className={cn(
+                "border-border bg-card text-foreground hover:border-primary/50 hover:bg-muted",
+                "flex items-center justify-center gap-2 rounded-xl border",
+                "px-6 py-3.5 text-sm font-semibold shadow-xs",
+                "transition-all duration-200 active:scale-[0.98]",
+                "sm:text-base",
+                "lg:py-4",
+              )}
+            >
+              <MessageSquareText className="text-primary size-4" />
+              <span>Enquiry</span>
+            </button>
           </div>
         </div>
 

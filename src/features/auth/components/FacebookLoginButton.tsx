@@ -4,9 +4,14 @@ import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { authClient } from "@/auth/AuthClient";
 import {
-  acknowledgePreAuthConsent,
+  useAcknowledgeConsent,
+  useAuthCapabilities,
+} from "@/features/auth/hooks/use-auth-queries";
+import {
   AuthApiRequestError,
+  FALLBACK_CAPABILITIES,
 } from "@/features/auth/lib/auth-api";
+import { useAuthUiStore } from "@/features/auth/store/use-auth-ui-store";
 
 function FacebookLogo() {
   return (
@@ -25,46 +30,44 @@ function FacebookLogo() {
 }
 
 interface FacebookLoginButtonProps {
-  consentAccepted: boolean;
-  configured: boolean;
-  disabledReason?: string;
-  termsVersion: string;
-  privacyPolicyVersion: string;
   callbackPath: string;
-  onConsentBlocked: () => void;
-  onError: (message: string) => void;
+  showSetupNotice?: boolean;
 }
 
 export function FacebookLoginButton({
-  consentAccepted,
-  configured,
-  disabledReason,
-  termsVersion,
-  privacyPolicyVersion,
   callbackPath,
-  onConsentBlocked,
-  onError,
+  showSetupNotice = true,
 }: FacebookLoginButtonProps) {
   const [loading, setLoading] = useState(false);
+  const { data: capabilities = FALLBACK_CAPABILITIES } = useAuthCapabilities();
+  const acknowledgeConsent = useAcknowledgeConsent();
+  const consentAccepted = useAuthUiStore((state) => state.consentAccepted);
+  const blockForConsent = useAuthUiStore((state) => state.blockForConsent);
+  const setAuthError = useAuthUiStore((state) => state.setAuthError);
+
+  const configured = capabilities.facebookEnabled;
   const isDisabled = loading || !consentAccepted || !configured;
 
   async function handleFacebookLogin(): Promise<void> {
     if (!consentAccepted) {
-      onConsentBlocked();
+      blockForConsent();
       return;
     }
 
     if (!configured) {
-      onError(
-        disabledReason ||
-          "Facebook (Meta) OAuth is not configured on the backend yet. Add FACEBOOK_CLIENT_ID and FACEBOOK_CLIENT_SECRET.",
+      setAuthError(
+        capabilities.missingIntegrations?.facebook ||
+        "Facebook (Meta) OAuth is not configured on the backend yet. Add FACEBOOK_CLIENT_ID and FACEBOOK_CLIENT_SECRET.",
       );
       return;
     }
 
     setLoading(true);
     try {
-      await acknowledgePreAuthConsent({ termsVersion, privacyPolicyVersion });
+      await acknowledgeConsent.mutateAsync({
+        termsVersion: capabilities.termsVersion,
+        privacyPolicyVersion: capabilities.privacyPolicyVersion,
+      });
 
       const origin = window.location.origin;
       const result = await authClient.signIn.social({
@@ -74,9 +77,9 @@ export function FacebookLoginButton({
       });
 
       if (result?.error) {
-        onError(
+        setAuthError(
           result.error.message ||
-            "Facebook sign-in could not be completed. Please try again.",
+          "Facebook sign-in could not be completed. Please try again.",
         );
         setLoading(false);
         return;
@@ -86,11 +89,11 @@ export function FacebookLoginButton({
         window.location.assign(result.data.url);
       }
     } catch (error: unknown) {
-      const message =
+      setAuthError(
         error instanceof AuthApiRequestError
           ? error.message
-          : "Unable to start Facebook sign-in. Please verify the authentication server is reachable.";
-      onError(message);
+          : "Unable to start Facebook sign-in. Please verify the authentication server is reachable.",
+      );
       setLoading(false);
     }
   }
@@ -112,12 +115,12 @@ export function FacebookLoginButton({
         ) : (
           <>
             <FacebookLogo />
-            <span>Continue with Facebook</span>
+            <span>Facebook</span>
           </>
         )}
       </button>
 
-      {!configured && (
+      {!configured && showSetupNotice && (
         <p className="text-[11px] text-amber-700 dark:text-amber-400">
           Backend setup needed: Facebook (Meta) OAuth credentials are not configured yet.
         </p>

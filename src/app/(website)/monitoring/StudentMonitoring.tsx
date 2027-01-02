@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   CalendarClock,
   ClipboardCheck,
@@ -418,16 +419,17 @@ export default function StudentMonitoring(): React.JSX.Element {
 
             <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
               {[
-                "Academic Monitoring",
-                "Performance Tracking",
-                "Parent Partnership",
+                { label: "Academic Monitoring", href: "/about" },
+                { label: "Performance Tracking", href: "/career/neet-jee" },
+                { label: "Parent Partnership", href: "/contact" },
               ].map((item) => (
-                <span
-                  key={item}
-                  className="bg-card border-border rounded-full border px-4 py-2 text-xs font-semibold sm:text-sm"
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="bg-card border-border hover:border-primary/50 hover:text-primary rounded-full border px-4 py-2 text-xs font-semibold transition-colors sm:text-sm"
                 >
-                  {item}
-                </span>
+                  {item.label}
+                </Link>
               ))}
             </div>
           </div>

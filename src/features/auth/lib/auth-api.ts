@@ -10,6 +10,7 @@ const capabilitiesResponseSchema = z.object({
   data: z.object({
     googleEnabled: z.boolean(),
     facebookEnabled: z.boolean(),
+    instagramEnabled: z.boolean().default(false),
     emailEnabled: z.boolean(),
     emailOtpEnabled: z.boolean(),
     forgotPasswordEnabled: z.boolean(),
@@ -20,6 +21,7 @@ const capabilitiesResponseSchema = z.object({
       .object({
         google: z.string().optional(),
         facebook: z.string().optional(),
+        instagram: z.string().optional(),
         emailOtp: z.string().optional(),
         mobileVerification: z.string().optional(),
       })
@@ -70,6 +72,7 @@ export type VerificationStatusData = z.infer<
 export const FALLBACK_CAPABILITIES: AuthCapabilities = {
   googleEnabled: false,
   facebookEnabled: false,
+  instagramEnabled: false,
   emailEnabled: true,
   emailOtpEnabled: false,
   forgotPasswordEnabled: false,

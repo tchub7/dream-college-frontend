@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   Monitor,
   FlaskConical,
@@ -268,9 +269,10 @@ function SectionHeader({
 
 function CampusCard({ campus }: { campus: CampusItem }) {
   return (
-    <article
+    <Link
+      href="/about"
       className={cn(
-        "group bg-card border-border/70 overflow-hidden rounded-2xl border",
+        "group bg-card border-border/70 block overflow-hidden rounded-2xl border",
         "transition-all duration-300",
         "hover:border-brand-red/30 hover:-translate-y-1 hover:shadow-lg",
       )}
@@ -309,7 +311,7 @@ function CampusCard({ campus }: { campus: CampusItem }) {
           <ArrowUpRight className="size-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
         </div>
       </div>
-    </article>
+    </Link>
   );
 }
 
@@ -407,16 +409,17 @@ export default function CampusInfrastructure(): React.JSX.Element {
 
             <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
               {[
-                "Academic Excellence",
-                "Residential Care",
-                "Defence Training",
+                { label: "Academic Excellence", href: "/career/neet-jee" },
+                { label: "Residential Care", href: "/about" },
+                { label: "Defence Training", href: "/career" },
               ].map((item) => (
-                <span
-                  key={item}
-                  className="border-border bg-card rounded-full border px-4 py-2 text-xs font-semibold sm:text-sm"
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="border-border bg-card hover:border-primary/50 hover:text-primary rounded-full border px-4 py-2 text-xs font-semibold transition-colors sm:text-sm"
                 >
-                  {item}
-                </span>
+                  {item.label}
+                </Link>
               ))}
             </div>
           </div>

@@ -12,6 +12,8 @@ import "../globals.css";
 import { cn } from "@/lib/utils";
 
 import AppTheme from "@/provider/theme/AppTheme";
+import { QueryProvider } from "@/provider/query/QueryProvider";
+import { LeadCaptureProvider } from "@/provider/leads/LeadCaptureProvider";
 import Ribbon from "@/provider/ribbon/Ribbon";
 import NavigationBar from "@/provider/navbar/NavigationBar";
 import Footer from "./footer/page";
@@ -63,6 +65,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={cn(
         inter.variable,
@@ -74,16 +77,20 @@ export default function RootLayout({
     >
       <body className="bg-surface text-foreground flex min-h-full flex-col font-sans">
         <AppTheme>
-          <Ribbon />
+          <QueryProvider>
+            <LeadCaptureProvider>
+              <Ribbon />
 
-          {/* Navigation has its own Suspense boundary */}
-          <Suspense fallback={null}>
-            <NavigationBar />
-          </Suspense>
-          <BreakpointIndicator />
-          {children}
+              {/* Navigation has its own Suspense boundary */}
+              <Suspense fallback={null}>
+                <NavigationBar />
+              </Suspense>
+              <BreakpointIndicator />
+              {children}
 
-          <Footer />
+              <Footer />
+            </LeadCaptureProvider>
+          </QueryProvider>
         </AppTheme>
         <Suspense fallback={null}>
           <Analytics />

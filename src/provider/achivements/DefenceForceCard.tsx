@@ -72,7 +72,6 @@ export default function DefenceForceCard({
   categories,
   isActive = false,
   jobLink = "#",
-  isUserLoggedIn = false,
   onSelect,
 }: DefenceForceCardProps) {
   const [isMounted, setIsMounted] = useState<boolean>(false);
@@ -195,11 +194,11 @@ export default function DefenceForceCard({
               <div className="bg-muted h-10 w-full animate-pulse rounded-xl lg:h-11" />
             ) : (
               <Link
-                href={isUserLoggedIn ? jobLink : "/auth/signup"}
+                href={jobLink && jobLink !== "#" ? jobLink : `/career/${id}`}
                 onClick={(e) => e.stopPropagation()}
                 className="bg-primary text-primary-foreground hover:bg-primary-hover flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-transform hover:scale-[1.02] active:scale-95 lg:py-3"
               >
-                {isUserLoggedIn ? "Go to Job Card" : "Login to View"}
+                Explore {forceName}
                 <ArrowRight size={16} strokeWidth={2.5} />
               </Link>
             )}

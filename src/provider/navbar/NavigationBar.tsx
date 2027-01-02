@@ -61,7 +61,7 @@ function NavigationBar({ children }: { children?: React.ReactNode }) {
   return (
     <nav
       className={cn(
-        "fixed top-10 left-1/2 z-50 mx-auto flex w-full -translate-x-1/2 flex-col items-center px-2 transition-all duration-700 ease-out",
+        "fixed top-10 left-1/2 z-[60] mx-auto flex w-full -translate-x-1/2 flex-col items-center px-2 transition-all duration-700 ease-out",
         isNavVisible
           ? "pointer-events-auto translate-y-0 opacity-100"
           : "pointer-events-none -translate-y-16 opacity-0",
@@ -75,7 +75,7 @@ function NavigationBar({ children }: { children?: React.ReactNode }) {
         className={cn(
           // Layout
           "relative flex h-16 w-full min-w-80 flex-col items-center justify-start",
-          "overflow-hidden rounded-full sm:w-11/12 md:h-18 xl:w-9/12 xl:min-w-280",
+          "rounded-full sm:w-11/12 md:h-18 xl:w-9/12 xl:min-w-280",
 
           // Light mode - Glassmorphism
           "border-nav-border/80 border",
@@ -93,7 +93,7 @@ function NavigationBar({ children }: { children?: React.ReactNode }) {
         <div className="grid w-full flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 py-1 sm:px-5">
           {/* 1. Left Section */}
           <div className="flex w-full items-center justify-start">
-            <section className="hidden w-full items-center justify-between lg:flex">
+            <section className="hidden w-full items-center justify-between xl:flex">
               <NavLinksGroup
                 links={NAV_LINKS.slice(3)}
                 pathname={pathname}
@@ -101,13 +101,14 @@ function NavigationBar({ children }: { children?: React.ReactNode }) {
               />
             </section>
 
-            <section
+            <Link
+              href="/courses"
               className={cn(
-                "text-primary-foreground bg-primary flex w-fit items-center justify-center rounded-full px-3.5 py-1.5 text-sm font-medium lg:hidden",
+                "text-primary-foreground bg-primary hover:bg-primary-hover flex w-fit items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide uppercase transition-colors sm:text-sm xl:hidden",
               )}
             >
               courses
-            </section>
+            </Link>
           </div>
 
           {/* 2. Center Brand Tab */}
@@ -137,12 +138,8 @@ function NavigationBar({ children }: { children?: React.ReactNode }) {
               isSigningOut={isSigningOut}
               onSignOut={handleSignOut}
             />
-            {/* Mobile Hamburger */}
-            <div className="border-nav-border/60 bg-surface/80 flex items-center gap-1 rounded-full border pl-3 shadow-sm lg:hidden">
-              <span className="text-foreground text-xs font-bold uppercase">
-                more
-              </span>
-
+            {/* Mobile & Tablet Menu Trigger (synced with xl:flex desktop nav) */}
+            <div className="shrink-0 xl:hidden">
               <MobileNavButton
                 isOpen={mobileOpen}
                 onToggle={handleToggleMobile}

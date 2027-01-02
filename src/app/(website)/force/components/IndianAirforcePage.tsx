@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowDown,
+
   ArrowRight,
   BookOpen,
   Compass,
   Dumbbell,
-  Plane,
+
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";

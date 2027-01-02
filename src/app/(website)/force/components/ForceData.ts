@@ -15,7 +15,7 @@ export const FORCE_HERO_DATA: Record<ForceKey, ForceHeroConfig> = {
     ctaPrompt: "Know more about Agniveer",
     primaryCta: {
       label: "Explore",
-      href: "#agniveer",
+      href: "/career/army",
     },
     highlights: [
       { label: "DISCIPLINE", detail: "Build the habit" },
@@ -29,7 +29,7 @@ export const FORCE_HERO_DATA: Record<ForceKey, ForceHeroConfig> = {
       captionTitle: "Rise with honour.",
       icon: "shield",
     },
-    scrollHref: "#the-uniform",
+    scrollHref: "#navy-hero-title",
   },
   navy: {
     id: "navy",
@@ -43,7 +43,7 @@ export const FORCE_HERO_DATA: Record<ForceKey, ForceHeroConfig> = {
     ctaPrompt: "Know more about the Indian Navy",
     primaryCta: {
       label: "Explore",
-      href: "#navy",
+      href: "/career/navy",
     },
     highlights: [
       { label: "COURAGE", detail: "Stand steady" },
@@ -57,7 +57,7 @@ export const FORCE_HERO_DATA: Record<ForceKey, ForceHeroConfig> = {
       captionTitle: "Honour on the horizon.",
       icon: "anchor",
     },
-    scrollHref: "#the-uniform",
+    scrollHref: "#airforce-hero-title",
   },
   airforce: {
     id: "airforce",
@@ -71,7 +71,7 @@ export const FORCE_HERO_DATA: Record<ForceKey, ForceHeroConfig> = {
     ctaPrompt: "Know more about the Indian Air Force",
     primaryCta: {
       label: "Explore",
-      href: "#airforce",
+      href: "/career/airforce",
     },
     highlights: [
       { label: "MISSION", detail: "Stay focused" },
@@ -85,7 +85,7 @@ export const FORCE_HERO_DATA: Record<ForceKey, ForceHeroConfig> = {
       captionTitle: "Built for the skies.",
       icon: "plane",
     },
-    scrollHref: "#the-uniform",
+    scrollHref: "#academic-excellence",
   },
 };
 
@@ -116,58 +116,58 @@ export interface AcademicHeroConfig {
 }
 
 export const ACADEMIC_HERO_DATA: Record<AcademicHeroConfig["id"], AcademicHeroConfig> =
-  {
-    neet: {
-      id: "neet",
+{
+  neet: {
+    id: "neet",
 
-      badge: "MEDICAL ENTRANCE",
+    badge: "MEDICAL ENTRANCE",
 
-      title: "Your Dream of Becoming a Doctor Starts Here.",
+    title: "Your Dream of Becoming a Doctor Starts Here.",
 
-      subtitle: "NEET UG",
+    subtitle: "NEET UG",
 
-      description:
-        "Build strong concepts, develop scientific understanding and prepare yourself for a future dedicated to saving lives.",
+    description:
+      "Build strong concepts, develop scientific understanding and prepare yourself for a future dedicated to saving lives.",
 
-      subjects: ["Physics", "Chemistry", "Biology"],
+    subjects: ["Physics", "Chemistry", "Biology"],
 
-      image: {
-        src: "/images/jee-neet/jee-neet.jpg",
-        alt: "Indian medical aspirant wearing a white coat with a stethoscope",
-      },
-
-      cta: {
-        label: "Explore NEET",
-        href: "#neet",
-      },
-
-      accent: "medical",
+    image: {
+      src: "/images/jee-neet/jee-neet.jpg",
+      alt: "Indian medical aspirant wearing a white coat with a stethoscope",
     },
 
-    jee: {
-      id: "jee",
-
-      badge: "ENGINEERING ENTRANCE",
-
-      title: "Build Your Future Through Engineering.",
-
-      subtitle: "JEE MAIN & ADVANCED",
-
-      description:
-        "Develop analytical thinking, master fundamental concepts and prepare for your journey towards India's leading engineering institutions.",
-
-      subjects: ["Physics", "Chemistry", "Mathematics"],
-
-      image: {
-        src: "/images/jee-neet/jee-neet.jpg",
-        alt: "Indian engineering aspirant holding engineering entrance preparation books",
-      },
-
-      cta: {
-        label: "Explore JEE",
-        href: "#jee",
-      },
-
-      accent: "engineering",
+    cta: {
+      label: "Explore NEET",
+      href: "/career/neet-jee",
     },
-  };
+
+    accent: "medical",
+  },
+
+  jee: {
+    id: "jee",
+
+    badge: "ENGINEERING ENTRANCE",
+
+    title: "Build Your Future Through Engineering.",
+
+    subtitle: "JEE MAIN & ADVANCED",
+
+    description:
+      "Develop analytical thinking, master fundamental concepts and prepare for your journey towards India's leading engineering institutions.",
+
+    subjects: ["Physics", "Chemistry", "Mathematics"],
+
+    image: {
+      src: "/images/jee-neet/jee-neet.jpg",
+      alt: "Indian engineering aspirant holding engineering entrance preparation books",
+    },
+
+    cta: {
+      label: "Explore JEE",
+      href: "/career/neet-jee",
+    },
+
+    accent: "engineering",
+  },
+};

@@ -1,19 +1,17 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { ChevronDown, Loader2, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "../theme/ThemeToggle";
+import type { NavSubLinkItem } from "./nav.constants";
 
-interface NavLinkItem {
+interface MobileNavLinkItem {
   name: string;
   href: string;
+  children?: readonly NavSubLinkItem[];
 }
-
-// 1. BUTTON ONLY (Pill lopala pettadaniki)
-
-import { Menu, X } from "lucide-react";
 
 interface MobileNavButtonProps {
   isOpen: boolean;
@@ -29,45 +27,52 @@ export function MobileNavButton({ isOpen, onToggle }: MobileNavButtonProps) {
       aria-controls="mobile-nav-menu"
       aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
       className={cn(
-        "group relative inline-flex size-8 items-center justify-center",
-        "rounded-full border border-white/15",
-        "bg-brand-navy text-white",
-        "shadow-[3px_3px_8px_rgba(15,36,77,0.22),inset_0_1px_0_rgba(255,255,255,0.12)]",
-        "transition-all duration-300 ease-out",
-        "hover:bg-brand-red hover:shadow-lg",
-        "active:scale-90",
+        "border-nav-border/60 bg-surface/90 text-foreground inline-flex cursor-pointer items-center gap-1.5 rounded-full border py-0.5 pr-0.5 pl-3 shadow-sm transition-all",
+        "hover:border-primary/40 hover:bg-surface active:scale-[0.97]",
         "focus-visible:ring-brand-gold focus-visible:ring-2 focus-visible:outline-none",
       )}
     >
-      <span className="relative flex size-5 items-center justify-center">
+      <span className="text-xs font-bold tracking-wide uppercase">
+        {isOpen ? "close" : "more"}
+      </span>
+      <span
+        className={cn(
+          "relative inline-flex size-8 items-center justify-center rounded-full border border-white/15",
+          "bg-brand-navy text-white",
+          "shadow-[3px_3px_8px_rgba(15,36,77,0.22),inset_0_1px_0_rgba(255,255,255,0.12)]",
+          "transition-all duration-300 ease-out",
+          isOpen && "bg-brand-red",
+        )}
+      >
         <Menu
           className={cn(
-            "absolute size-5 transition-all duration-300",
+            "absolute size-4.5 transition-all duration-300",
             isOpen
               ? "scale-0 rotate-90 opacity-0"
               : "scale-100 rotate-0 opacity-100",
           )}
           strokeWidth={2.2}
+          aria-hidden="true"
         />
-
         <X
           className={cn(
-            "absolute size-5 transition-all duration-300",
+            "absolute size-4.5 transition-all duration-300",
             isOpen
               ? "scale-100 rotate-0 opacity-100"
               : "scale-0 -rotate-90 opacity-0",
           )}
           strokeWidth={2.2}
+          aria-hidden="true"
         />
       </span>
     </button>
   );
 }
-// 2. MENU ONLY (overflow-hidden div bayata pettadaniki)
+
 interface MobileNavMenuProps {
   isOpen: boolean;
   onClose: () => void;
-  navLinks: readonly NavLinkItem[];
+  navLinks: readonly MobileNavLinkItem[];
   pathname: string;
   isMounted: boolean;
   isSessionLoading: boolean;
@@ -87,6 +92,7 @@ export function MobileNavMenu({
 }: MobileNavMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const prevPathnameRef = useRef(pathname);
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
 
   useEffect(() => {
     if (prevPathnameRef.current !== pathname) {
@@ -102,9 +108,9 @@ export function MobileNavMenu({
       if (e.key === "Escape") onClose();
     };
 
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      // Button meeda click chesinappudu double-toggle avvakunda skip chesthunnam
+    const handlePointerDownOutside = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
       if (target.closest('[aria-controls="mobile-nav-menu"]')) return;
       if (
         menuRef.current &&
@@ -116,10 +122,10 @@ export function MobileNavMenu({
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("click", handleClickOutside);
+    document.addEventListener("pointerdown", handlePointerDownOutside);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("click", handleClickOutside);
+      document.removeEventListener("pointerdown", handlePointerDownOutside);
     };
   }, [isOpen, onClose]);
 
@@ -127,38 +133,109 @@ export function MobileNavMenu({
     <div
       ref={menuRef}
       id="mobile-nav-menu"
+      role="menu"
+      aria-label="More navigation links"
+      aria-hidden={!isOpen}
       className={cn(
-        "absolute top-full right-5 z-50 mt-3 w-72 max-w-[calc(100vw-2.5rem)] origin-top-right transition-all duration-300 ease-out sm:right-8 lg:right-12 xl:hidden",
+        "absolute top-full right-2 z-[70] mt-3 w-72 max-w-[calc(100vw-1rem)] origin-top-right transition-all duration-200 ease-out sm:right-[4.166667%] xl:hidden",
         isOpen
           ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
-          : "pointer-events-none -translate-y-3 scale-95 opacity-0",
+          : "pointer-events-none -translate-y-2 scale-95 opacity-0",
       )}
     >
-      <div className="border-border bg-surface text-surface-foreground flex flex-col items-center space-y-1.5 rounded-2xl border p-4 shadow-xl">
+      <div className="border-border bg-surface text-surface-foreground flex max-h-[calc(100dvh-8.5rem)] flex-col items-stretch space-y-1 overflow-y-auto overscroll-contain rounded-2xl border p-3.5 shadow-2xl">
         {navLinks.map((link, index) => {
-          const isActive = pathname === link.href;
+          const isActive =
+            pathname === link.href ||
+            (link.href !== "/" && pathname.startsWith(`${link.href}/`));
+          const hasChildren = Boolean(link.children?.length);
+          const isExpanded = expandedGroup === link.href;
+
+          if (!hasChildren) {
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                role="menuitem"
+                tabIndex={isOpen ? 0 : -1}
+                onClick={onClose}
+                style={{ transitionDelay: isOpen ? `${index * 30}ms` : "0ms" }}
+                className={cn(
+                  "flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 ease-out",
+                  isOpen
+                    ? "translate-y-0 opacity-100"
+                    : "-translate-y-1 opacity-0",
+                  isActive
+                    ? "bg-primary-soft text-primary-soft-foreground font-semibold"
+                    : "text-foreground hover:bg-muted hover:text-primary",
+                )}
+              >
+                {link.name}
+              </Link>
+            );
+          }
+
           return (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={onClose}
-              style={{ transitionDelay: isOpen ? `${index * 40}ms` : "0ms" }}
-              className={cn(
-                "flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-300 ease-out",
-                isOpen
-                  ? "translate-x-0 opacity-100"
-                  : "-translate-x-2 opacity-0",
-                isActive
-                  ? "bg-primary-soft text-primary-soft-foreground font-semibold"
-                  : "text-foreground hover:bg-muted hover:text-primary",
+            <div key={link.href} className="space-y-1">
+              <button
+                type="button"
+                tabIndex={isOpen ? 0 : -1}
+                aria-expanded={isExpanded}
+                onClick={() =>
+                  setExpandedGroup((curr) =>
+                    curr === link.href ? null : link.href,
+                  )
+                }
+                className={cn(
+                  "flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-primary-soft text-primary-soft-foreground font-semibold"
+                    : "text-foreground hover:bg-muted hover:text-primary",
+                )}
+              >
+                <span>{link.name}</span>
+                <ChevronDown
+                  className={cn(
+                    "size-4 transition-transform duration-200",
+                    isExpanded && "rotate-180",
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {isExpanded && (
+                <div className="bg-surface-subtle space-y-0.5 rounded-xl p-1.5">
+                  <Link
+                    href={link.href}
+                    role="menuitem"
+                    onClick={onClose}
+                    className="text-foreground hover:bg-muted block rounded-lg px-3 py-2 text-center text-xs font-semibold"
+                  >
+                    All {link.name} Tracks
+                  </Link>
+                  {link.children?.map((child) => (
+                    <Link
+                      key={child.href}
+                      href={child.href}
+                      role="menuitem"
+                      onClick={onClose}
+                      className={cn(
+                        "block rounded-lg px-3 py-2 text-center text-xs font-medium transition-colors",
+                        pathname === child.href
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      )}
+                    >
+                      {child.name}
+                    </Link>
+                  ))}
+                </div>
               )}
-            >
-              {link.name}
-            </Link>
+            </div>
           );
         })}
 
-        <hr className="border-border/60 my-2 w-full" />
+        <hr className="border-border/60 my-1.5 w-full" />
 
         <div className="flex w-full items-center justify-between px-3 py-1">
           <span className="text-muted-foreground text-sm font-medium">
@@ -174,19 +251,21 @@ export function MobileNavMenu({
         ) : isUserLoggedIn ? (
           <button
             type="button"
+            tabIndex={isOpen ? 0 : -1}
             onClick={() => {
               onClose();
               void onSignOut();
             }}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 mt-2 flex w-full cursor-pointer justify-center rounded-lg px-4 py-2.5 text-sm font-bold transition-all active:scale-95"
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 mt-1.5 flex w-full cursor-pointer justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition-all active:scale-95"
           >
             Logout
           </button>
         ) : (
           <Link
             href="/auth/login"
+            tabIndex={isOpen ? 0 : -1}
             onClick={onClose}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 mt-2 flex w-full cursor-pointer justify-center rounded-lg px-4 py-2.5 text-sm font-bold transition-all active:scale-95"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 mt-1.5 flex w-full cursor-pointer justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition-all active:scale-95"
           >
             Login
           </Link>

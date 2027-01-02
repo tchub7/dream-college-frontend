@@ -33,6 +33,7 @@ export default function AcademicHeroSection({
 }: AcademicHeroSectionProps) {
   return (
     <section
+      id="academic-excellence"
       aria-label="Academic entrance preparation"
       className={cn(
         "relative isolate flex items-center overflow-hidden",
@@ -88,7 +89,7 @@ export default function AcademicHeroSection({
               >
                 {/* Image */}
 
-                <div className="lg:aspect-video] relative aspect-video overflow-hidden sm:aspect-16/8">
+                <div className="relative aspect-video overflow-hidden sm:aspect-16/8 lg:aspect-video">
                   <Image
                     src={item.image.src}
                     alt={item.image.alt}
@@ -96,7 +97,7 @@ export default function AcademicHeroSection({
                     priority
                     sizes="(max-width: 1024px) 92vw, 45vw"
                     className={cn(
-                      "object-cover object-center",
+                      "object-cover object-top",
                       "transition-transform duration-700",
                       "group-hover:scale-105",
                     )}

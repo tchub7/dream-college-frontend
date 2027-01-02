@@ -9,39 +9,35 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  acknowledgePreAuthConsent,
+  useAcknowledgeConsent,
+  useAuthCapabilities,
+} from "@/features/auth/hooks/use-auth-queries";
+import {
   AuthApiRequestError,
+  FALLBACK_CAPABILITIES,
 } from "@/features/auth/lib/auth-api";
 import {
   emailOtpRequestSchema,
   type EmailOtpRequestValues,
 } from "@/features/auth/lib/schemas";
+import { useAuthUiStore } from "@/features/auth/store/use-auth-ui-store";
 import { OTPVerificationForm } from "@/features/auth/components/OTPVerificationForm";
 
 interface EmailOtpLoginFormProps {
-  consentAccepted: boolean;
-  emailOtpEnabled: boolean;
-  emailOtpNotice?: string;
-  termsVersion: string;
-  privacyPolicyVersion: string;
-  onConsentBlocked: () => void;
   onAuthSuccess: () => void;
-  onError: (message: string) => void;
-  onClearError: () => void;
 }
 
-export function EmailOtpLoginForm({
-  consentAccepted,
-  emailOtpEnabled,
-  emailOtpNotice,
-  termsVersion,
-  privacyPolicyVersion,
-  onConsentBlocked,
-  onAuthSuccess,
-  onError,
-  onClearError,
-}: EmailOtpLoginFormProps) {
+export function EmailOtpLoginForm({ onAuthSuccess }: EmailOtpLoginFormProps) {
   const [sentToEmail, setSentToEmail] = useState<string | null>(null);
+  const { data: capabilities = FALLBACK_CAPABILITIES } = useAuthCapabilities();
+  const acknowledgeConsent = useAcknowledgeConsent();
+  const consentAccepted = useAuthUiStore((state) => state.consentAccepted);
+  const blockForConsent = useAuthUiStore((state) => state.blockForConsent);
+  const setAuthError = useAuthUiStore((state) => state.setAuthError);
+  const clearAuthError = useAuthUiStore((state) => state.clearAuthError);
+
+  const emailOtpEnabled = capabilities.emailOtpEnabled;
+  const emailOtpNotice = capabilities.missingIntegrations?.emailOtp;
 
   const form = useForm<EmailOtpRequestValues>({
     resolver: zodResolver(emailOtpRequestSchema),
@@ -49,23 +45,26 @@ export function EmailOtpLoginForm({
   });
 
   async function handleSendOtp(values: EmailOtpRequestValues): Promise<void> {
-    onClearError();
+    clearAuthError();
 
     if (!consentAccepted) {
-      onConsentBlocked();
+      blockForConsent();
       return;
     }
 
     if (!emailOtpEnabled) {
-      onError(
+      setAuthError(
         emailOtpNotice ||
-          "Email OTP provider is not configured on the backend yet. Configure EMAIL_PROVIDER_API_KEY and EMAIL_FROM.",
+          "Email OTP provider is not configured on the backend yet. Configure EMAIL_PROVIDER_API_KEY and EMAIL_FROM_ADDRESS.",
       );
       return;
     }
 
     try {
-      await acknowledgePreAuthConsent({ termsVersion, privacyPolicyVersion });
+      await acknowledgeConsent.mutateAsync({
+        termsVersion: capabilities.termsVersion,
+        privacyPolicyVersion: capabilities.privacyPolicyVersion,
+      });
 
       const result = await authClient.emailOtp.sendVerificationOtp({
         email: values.email,
@@ -73,7 +72,7 @@ export function EmailOtpLoginForm({
       });
 
       if (result.error) {
-        onError(
+        setAuthError(
           result.error.message ||
             "Could not send verification code to this email. Please try again.",
         );
@@ -82,7 +81,7 @@ export function EmailOtpLoginForm({
 
       setSentToEmail(values.email);
     } catch (error: unknown) {
-      onError(
+      setAuthError(
         error instanceof AuthApiRequestError
           ? error.message
           : "Unable to send Email OTP right now. Please try again later.",
@@ -91,15 +90,18 @@ export function EmailOtpLoginForm({
   }
 
   async function handleVerify(code: string): Promise<string | null> {
-    onClearError();
+    clearAuthError();
     if (!consentAccepted) {
-      onConsentBlocked();
+      blockForConsent();
       return null;
     }
     if (!sentToEmail) return "Please request a verification code first.";
 
     try {
-      await acknowledgePreAuthConsent({ termsVersion, privacyPolicyVersion });
+      await acknowledgeConsent.mutateAsync({
+        termsVersion: capabilities.termsVersion,
+        privacyPolicyVersion: capabilities.privacyPolicyVersion,
+      });
 
       const result = await authClient.signIn.emailOtp({
         email: sentToEmail,
@@ -123,15 +125,18 @@ export function EmailOtpLoginForm({
   }
 
   async function handleResend(): Promise<string | null> {
-    onClearError();
+    clearAuthError();
     if (!consentAccepted) {
-      onConsentBlocked();
+      blockForConsent();
       return null;
     }
     if (!sentToEmail) return "Enter your email address first.";
 
     try {
-      await acknowledgePreAuthConsent({ termsVersion, privacyPolicyVersion });
+      await acknowledgeConsent.mutateAsync({
+        termsVersion: capabilities.termsVersion,
+        privacyPolicyVersion: capabilities.privacyPolicyVersion,
+      });
 
       const result = await authClient.emailOtp.sendVerificationOtp({
         email: sentToEmail,
@@ -156,7 +161,7 @@ export function EmailOtpLoginForm({
         backLabel="Change email address"
         submitLabel="Verify & Sign In"
         onChangeTarget={() => {
-          onClearError();
+          clearAuthError();
           setSentToEmail(null);
         }}
         onVerifyCode={handleVerify}
@@ -181,7 +186,7 @@ export function EmailOtpLoginForm({
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
             {emailOtpNotice ||
-              "Backend setup needed: configure EMAIL_PROVIDER_API_KEY and EMAIL_FROM to send Email OTP codes."}
+              "Backend setup needed: configure EMAIL_PROVIDER_API_KEY and EMAIL_FROM_ADDRESS to send Email OTP codes."}
           </span>
         </div>
       )}

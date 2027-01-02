@@ -151,7 +151,7 @@ export default function ForceHeroSection({ data }: ForceHeroSectionProps) {
             className={cn(
               "text-3xl leading-10 font-extrabold",
               "sm:text-5xl lg:text-6xl xl:text-7xl",
-              "text-zinc-50",
+              "text-zinc-50", "xl:leading-20 "
             )}
           >
             {data.titleStart}
@@ -209,8 +209,8 @@ export default function ForceHeroSection({ data }: ForceHeroSectionProps) {
                     style={
                       isCtaVisible
                         ? {
-                            animationDelay: `${index * 65}ms`,
-                          }
+                          animationDelay: `${index * 65}ms`,
+                        }
                         : undefined
                     }
                   >

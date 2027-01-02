@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -22,12 +23,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { COUNTRY_CODES } from "@/features/auth/config/legal";
+import { queryKeys } from "@/lib/query-keys";
 import {
-  AuthApiRequestError,
-  fetchVerificationStatus,
-  saveUnverifiedMobile,
-  type VerificationStatusData,
-} from "@/features/auth/lib/auth-api";
+  useSaveUnverifiedMobile,
+  useVerificationStatus,
+} from "@/features/auth/hooks/use-auth-queries";
+import { AuthApiRequestError } from "@/features/auth/lib/auth-api";
 import {
   mobileUpdateSchema,
   toE164Phone,
@@ -36,9 +37,10 @@ import {
 import { OTPVerificationForm } from "@/features/auth/components/OTPVerificationForm";
 
 export function VerificationBanner() {
-  const [status, setStatus] = useState<VerificationStatusData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [bannerError, setBannerError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const verificationQuery = useVerificationStatus();
+  const saveMobileMutation = useSaveUnverifiedMobile();
+  const [actionError, setActionError] = useState<string | null>(null);
   const [bannerSuccess, setBannerSuccess] = useState<string | null>(null);
   const [sendingEmailOtp, setSendingEmailOtp] = useState(false);
   const [emailOtpOpen, setEmailOtpOpen] = useState(false);
@@ -49,30 +51,15 @@ export function VerificationBanner() {
     defaultValues: { countryCode: "+91", mobile: "" },
   });
 
-  useEffect(() => {
-    let active = true;
-    void fetchVerificationStatus()
-      .then((data) => {
-        if (!active) return;
-        setStatus(data);
-        setBannerError(null);
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        setBannerError(
-          error instanceof AuthApiRequestError
-            ? error.message
-            : "Could not load verification status.",
-        );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
+  const status = verificationQuery.data ?? null;
+  const loading = verificationQuery.isPending;
+  const queryError = verificationQuery.error
+    ? verificationQuery.error instanceof AuthApiRequestError
+      ? verificationQuery.error.message
+      : "Could not load verification status."
+    : null;
+  const bannerError = actionError ?? queryError;
+  const setBannerError = setActionError;
 
   async function handleStartEmailVerification(): Promise<void> {
     if (!status?.email) return;
@@ -120,7 +107,9 @@ export function VerificationBanner() {
     }
 
     setEmailOtpOpen(false);
-    setStatus((prev) => (prev ? { ...prev, emailVerified: true } : prev));
+    await queryClient.invalidateQueries({
+      queryKey: queryKeys.auth.verificationStatus,
+    });
     setBannerSuccess("Your email address is now verified.");
     return null;
   }
@@ -143,8 +132,7 @@ export function VerificationBanner() {
 
     try {
       const e164 = toE164Phone(values.countryCode, values.mobile);
-      const updated = await saveUnverifiedMobile(e164);
-      setStatus(updated);
+      await saveMobileMutation.mutateAsync(e164);
       setEditingMobile(false);
       mobileForm.reset({ countryCode: "+91", mobile: "" });
       setBannerSuccess(

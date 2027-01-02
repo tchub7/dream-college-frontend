@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,21 +15,19 @@ import {
 import { authClient } from "@/auth/AuthClient";
 import ThemeToggle from "@/provider/theme/ThemeToggle";
 import { Button } from "@/components/ui/button";
-import { CONSENT_VALIDATION_MESSAGE } from "@/features/auth/config/legal";
+import {
+  useAuthCapabilities,
+  useConsentStatus,
+  useSaveAuthenticatedConsent,
+} from "@/features/auth/hooks/use-auth-queries";
 import {
   AuthApiRequestError,
   FALLBACK_CAPABILITIES,
-  fetchAuthCapabilities,
-  fetchConsentStatus,
-  saveAuthenticatedConsent,
-  type AuthCapabilities,
 } from "@/features/auth/lib/auth-api";
 import { getSafeCallbackPath } from "@/features/auth/lib/schemas";
+import { useAuthUiStore } from "@/features/auth/store/use-auth-ui-store";
 import { AuthDivider } from "@/features/auth/components/AuthDivider";
-import {
-  AuthMethodSelector,
-  type AuthMethod,
-} from "@/features/auth/components/AuthMethodSelector";
+import { AuthMethodSelector } from "@/features/auth/components/AuthMethodSelector";
 import { EmailLoginForm } from "@/features/auth/components/EmailLoginForm";
 import { EmailOtpLoginForm } from "@/features/auth/components/EmailOtpLoginForm";
 import { FacebookLoginButton } from "@/features/auth/components/FacebookLoginButton";
@@ -37,6 +35,7 @@ import { GoogleLoginButton } from "@/features/auth/components/GoogleLoginButton"
 import { PrivacyPolicyModal } from "@/features/auth/components/PrivacyPolicyModal";
 import { TermsConsent } from "@/features/auth/components/TermsConsent";
 import { TermsModal } from "@/features/auth/components/TermsModal";
+import { InstagramLoginButton } from "./InstaLoginButton";
 
 function mapCallbackError(errorParam: string | null): string | null {
   if (!errorParam) return null;
@@ -55,116 +54,81 @@ export function AuthPage() {
   const callbackPath = getSafeCallbackPath(
     searchParams.get("next") ?? searchParams.get("callbackURL"),
   );
-  const initialUrlError = mapCallbackError(searchParams.get("error"));
+  const urlError = mapCallbackError(searchParams.get("error"));
 
   const { data: session, isPending: sessionPending } = authClient.useSession();
+  const hasSessionUser = !sessionPending && Boolean(session?.user);
 
-  const [capabilities, setCapabilities] = useState<AuthCapabilities>(
-    FALLBACK_CAPABILITIES,
-  );
-  const [capabilitiesError, setCapabilitiesError] = useState<string | null>(
-    null,
-  );
-  const [method, setMethod] = useState<AuthMethod>("password");
-  const [consentAccepted, setConsentAccepted] = useState(false);
-  const [showConsentError, setShowConsentError] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(initialUrlError);
-  const [termsOpen, setTermsOpen] = useState(false);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
-  const [checkingExistingConsent, setCheckingExistingConsent] = useState(false);
-  const [needsPolicyReconsent, setNeedsPolicyReconsent] = useState(false);
-  const [savingReconsent, setSavingReconsent] = useState(false);
+  const capabilitiesQuery = useAuthCapabilities();
+  const consentStatusQuery = useConsentStatus(hasSessionUser);
+  const saveConsentMutation = useSaveAuthenticatedConsent();
+
+  const capabilities = capabilitiesQuery.data ?? FALLBACK_CAPABILITIES;
+  const capabilitiesError = capabilitiesQuery.isError
+    ? capabilitiesQuery.error instanceof AuthApiRequestError
+      ? capabilitiesQuery.error.message
+      : "Could not verify available authentication providers from the backend right now."
+    : null;
+
+  const method = useAuthUiStore((state) => state.method);
+  const setMethod = useAuthUiStore((state) => state.setMethod);
+  const consentAccepted = useAuthUiStore((state) => state.consentAccepted);
+  const setConsentAccepted = useAuthUiStore((state) => state.setConsentAccepted);
+  const authError = useAuthUiStore((state) => state.authError);
+  const setAuthError = useAuthUiStore((state) => state.setAuthError);
+  const blockForConsent = useAuthUiStore((state) => state.blockForConsent);
+  const termsOpen = useAuthUiStore((state) => state.termsOpen);
+  const setTermsOpen = useAuthUiStore((state) => state.setTermsOpen);
+  const privacyOpen = useAuthUiStore((state) => state.privacyOpen);
+  const setPrivacyOpen = useAuthUiStore((state) => state.setPrivacyOpen);
+  const resetAuthUi = useAuthUiStore((state) => state.reset);
+
+  const needsPolicyReconsent =
+    hasSessionUser &&
+    Boolean(consentStatusQuery.data && !consentStatusQuery.data.upToDate);
+  const checkingExistingConsent =
+    hasSessionUser && consentStatusQuery.isPending;
+
+  const displayedError =
+    authError ??
+    (consentStatusQuery.error instanceof AuthApiRequestError
+      ? consentStatusQuery.error.message
+      : consentStatusQuery.isError
+        ? "Could not verify your legal consent status."
+        : urlError);
+
+  const requiredTermsVersion =
+    consentStatusQuery.data?.requiredTermsVersion ?? capabilities.termsVersion;
+  const requiredPrivacyVersion =
+    consentStatusQuery.data?.requiredPrivacyPolicyVersion ??
+    capabilities.privacyPolicyVersion;
 
   useEffect(() => {
-    let active = true;
-    void fetchAuthCapabilities()
-      .then((data) => {
-        if (!active) return;
-        setCapabilities(data);
-        setCapabilitiesError(null);
-      })
-      .catch(() => {
-        if (!active) return;
-        setCapabilitiesError(
-          "Could not verify available authentication providers from the backend right now.",
-        );
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (sessionPending || !session?.user) return;
-    let active = true;
-
-    async function verifySignedInUserConsent(): Promise<void> {
-      setCheckingExistingConsent(true);
-      try {
-        const status = await fetchConsentStatus();
-        if (!active) return;
-        if (status.upToDate) {
-          router.replace(callbackPath);
-          router.refresh();
-          return;
-        }
-        setCapabilities((prev) => ({
-          ...prev,
-          termsVersion: status.requiredTermsVersion,
-          privacyPolicyVersion: status.requiredPrivacyPolicyVersion,
-        }));
-        setNeedsPolicyReconsent(true);
-      } catch (error: unknown) {
-        if (!active) return;
-        setAuthError(
-          error instanceof AuthApiRequestError
-            ? error.message
-            : "Could not verify your legal consent status.",
-        );
-      } finally {
-        if (active) setCheckingExistingConsent(false);
-      }
+    if (hasSessionUser && consentStatusQuery.data?.upToDate) {
+      router.replace(callbackPath);
+      router.refresh();
     }
-
-    void verifySignedInUserConsent();
-    return () => {
-      active = false;
-    };
-  }, [callbackPath, router, session?.user, sessionPending]);
-
-  function handleConsentBlocked(): void {
-    setShowConsentError(true);
-    setAuthError(CONSENT_VALIDATION_MESSAGE);
-  }
-
-  function handleConsentChange(checked: boolean): void {
-    setConsentAccepted(checked);
-    if (checked) {
-      setShowConsentError(false);
-      if (authError === CONSENT_VALIDATION_MESSAGE) {
-        setAuthError(null);
-      }
-    }
-  }
+  }, [callbackPath, consentStatusQuery.data?.upToDate, hasSessionUser, router]);
 
   function handleAuthSuccess(): void {
+    resetAuthUi();
     router.replace(callbackPath);
     router.refresh();
   }
 
   async function handleSaveUpdatedConsent(): Promise<void> {
     if (!consentAccepted) {
-      handleConsentBlocked();
+      blockForConsent();
       return;
     }
 
-    setSavingReconsent(true);
     setAuthError(null);
     try {
-      await saveAuthenticatedConsent({
-        termsVersion: capabilities.termsVersion,
-        privacyPolicyVersion: capabilities.privacyPolicyVersion,
+      await saveConsentMutation.mutateAsync({
+        termsVersion: requiredTermsVersion,
+        privacyPolicyVersion: requiredPrivacyVersion,
       });
+      resetAuthUi();
       router.replace(callbackPath);
       router.refresh();
     } catch (error: unknown) {
@@ -173,16 +137,12 @@ export function AuthPage() {
           ? error.message
           : "Could not save your updated consent.",
       );
-    } finally {
-      setSavingReconsent(false);
     }
   }
 
   async function handleSignOut(): Promise<void> {
     await authClient.signOut();
-    setNeedsPolicyReconsent(false);
-    setConsentAccepted(false);
-    setAuthError(null);
+    resetAuthUi();
     router.refresh();
   }
 
@@ -342,7 +302,7 @@ export function AuthPage() {
                     </p>
                   </div>
 
-                  {authError && (
+                  {displayedError && (
                     <div
                       role="alert"
                       className="flex items-start gap-2.5 rounded-xl border border-[#8B252B]/40 bg-[#8B252B]/5 px-3.5 py-3 text-xs font-medium text-[#8B252B] dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
@@ -351,27 +311,22 @@ export function AuthPage() {
                         className="mt-0.5 size-4 shrink-0"
                         aria-hidden="true"
                       />
-                      <span>{authError}</span>
+                      <span>{displayedError}</span>
                     </div>
                   )}
 
                   <TermsConsent
-                    checked={consentAccepted}
-                    onCheckedChange={handleConsentChange}
-                    onOpenTerms={() => setTermsOpen(true)}
-                    onOpenPrivacy={() => setPrivacyOpen(true)}
-                    showError={showConsentError}
-                    termsVersion={capabilities.termsVersion}
-                    privacyPolicyVersion={capabilities.privacyPolicyVersion}
+                    termsVersionOverride={requiredTermsVersion}
+                    privacyPolicyVersionOverride={requiredPrivacyVersion}
                   />
 
                   <Button
                     type="button"
-                    disabled={savingReconsent || !consentAccepted}
+                    disabled={saveConsentMutation.isPending || !consentAccepted}
                     onClick={() => void handleSaveUpdatedConsent()}
                     className="h-11 w-full rounded-xl bg-[#0284C7] text-sm font-semibold text-white hover:bg-[#0284C7]/90 disabled:opacity-60"
                   >
-                    {savingReconsent ? (
+                    {saveConsentMutation.isPending ? (
                       <>
                         <LoaderCircle
                           className="size-4 animate-spin"
@@ -409,6 +364,38 @@ export function AuthPage() {
                     </p>
                   </div>
 
+
+
+                  {displayedError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 rounded-xl border border-[#8B252B]/40 bg-[#8B252B]/5 px-3.5 py-3 text-xs font-medium text-[#8B252B] dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+                    >
+                      <AlertCircle
+                        className="mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{displayedError}</span>
+                    </div>
+                  )}
+
+
+
+
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                    <GoogleLoginButton
+                      callbackPath={callbackPath}
+                      showSetupNotice={false}
+                    />
+                    <InstagramLoginButton
+                      callbackPath={callbackPath}
+                      showSetupNotice={false}
+                    />
+                    <FacebookLoginButton
+                      callbackPath={callbackPath}
+                      showSetupNotice={false}
+                    />
+                  </div>
                   {capabilitiesError && (
                     <div
                       role="status"
@@ -418,103 +405,27 @@ export function AuthPage() {
                         className="mt-0.5 size-4 shrink-0"
                         aria-hidden="true"
                       />
-                      <span>{capabilitiesError}</span>
+                      <span>{`${capabilitiesError}`}</span>
                     </div>
                   )}
-
-                  {authError && (
-                    <div
-                      role="alert"
-                      className="flex items-start gap-2.5 rounded-xl border border-[#8B252B]/40 bg-[#8B252B]/5 px-3.5 py-3 text-xs font-medium text-[#8B252B] dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
-                    >
-                      <AlertCircle
-                        className="mt-0.5 size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>{authError}</span>
-                    </div>
-                  )}
-
-                  <div className="space-y-2.5">
-                    <GoogleLoginButton
-                      consentAccepted={consentAccepted}
-                      configured={capabilities.googleEnabled}
-                      disabledReason={capabilities.missingIntegrations?.google}
-                      termsVersion={capabilities.termsVersion}
-                      privacyPolicyVersion={capabilities.privacyPolicyVersion}
-                      callbackPath={callbackPath}
-                      onConsentBlocked={handleConsentBlocked}
-                      onError={(message) => setAuthError(message)}
-                    />
-                    <FacebookLoginButton
-                      consentAccepted={consentAccepted}
-                      configured={capabilities.facebookEnabled}
-                      disabledReason={capabilities.missingIntegrations?.facebook}
-                      termsVersion={capabilities.termsVersion}
-                      privacyPolicyVersion={capabilities.privacyPolicyVersion}
-                      callbackPath={callbackPath}
-                      onConsentBlocked={handleConsentBlocked}
-                      onError={(message) => setAuthError(message)}
-                    />
-                  </div>
-
+                  <TermsConsent />
                   <AuthDivider label="OR CONTINUE WITH" />
 
-                  <AuthMethodSelector
-                    value={method}
-                    onChange={(nextMethod) => {
-                      setAuthError(null);
-                      setMethod(nextMethod);
-                    }}
-                  />
-
+                  <AuthMethodSelector value={method} onChange={setMethod} />
                   <div
                     role="tabpanel"
                     id={`auth-panel-${method}`}
                     aria-labelledby={`auth-tab-${method}`}
                   >
                     {method === "password" ? (
-                      <EmailLoginForm
-                        consentAccepted={consentAccepted}
-                        forgotPasswordEnabled={
-                          capabilities.forgotPasswordEnabled
-                        }
-                        forgotPasswordNotice={
-                          capabilities.missingIntegrations?.emailOtp
-                        }
-                        termsVersion={capabilities.termsVersion}
-                        privacyPolicyVersion={capabilities.privacyPolicyVersion}
-                        onConsentBlocked={handleConsentBlocked}
-                        onAuthSuccess={handleAuthSuccess}
-                        onError={(message) => setAuthError(message)}
-                        onClearError={() => setAuthError(null)}
-                      />
+                      <EmailLoginForm onAuthSuccess={handleAuthSuccess} />
                     ) : (
-                      <EmailOtpLoginForm
-                        consentAccepted={consentAccepted}
-                        emailOtpEnabled={capabilities.emailOtpEnabled}
-                        emailOtpNotice={
-                          capabilities.missingIntegrations?.emailOtp
-                        }
-                        termsVersion={capabilities.termsVersion}
-                        privacyPolicyVersion={capabilities.privacyPolicyVersion}
-                        onConsentBlocked={handleConsentBlocked}
-                        onAuthSuccess={handleAuthSuccess}
-                        onError={(message) => setAuthError(message)}
-                        onClearError={() => setAuthError(null)}
-                      />
+                      <EmailOtpLoginForm onAuthSuccess={handleAuthSuccess} />
                     )}
                   </div>
 
-                  <TermsConsent
-                    checked={consentAccepted}
-                    onCheckedChange={handleConsentChange}
-                    onOpenTerms={() => setTermsOpen(true)}
-                    onOpenPrivacy={() => setPrivacyOpen(true)}
-                    showError={showConsentError}
-                    termsVersion={capabilities.termsVersion}
-                    privacyPolicyVersion={capabilities.privacyPolicyVersion}
-                  />
+
+
                 </div>
               )}
             </div>
@@ -535,14 +446,14 @@ export function AuthPage() {
       <TermsModal
         open={termsOpen}
         onOpenChange={setTermsOpen}
-        version={capabilities.termsVersion}
-        onAccept={() => handleConsentChange(true)}
+        version={requiredTermsVersion}
+        onAccept={() => setConsentAccepted(true)}
       />
       <PrivacyPolicyModal
         open={privacyOpen}
         onOpenChange={setPrivacyOpen}
-        version={capabilities.privacyPolicyVersion}
-        onAccept={() => handleConsentChange(true)}
+        version={requiredPrivacyVersion}
+        onAccept={() => setConsentAccepted(true)}
       />
     </div>
   );

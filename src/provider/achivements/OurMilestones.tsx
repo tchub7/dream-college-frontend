@@ -37,7 +37,7 @@ const forcesData = [
     logoUrl: "/logos/army-logo.png",
     description: "Serving with courage, discipline and dedication",
     totalStudents: "1,040+",
-    jobLink: "/auth/signup",
+    jobLink: "/career/army",
     categories: [
       { name: "GD", count: "780+" },
       { name: "NURSING", count: "260+" },
@@ -49,7 +49,7 @@ const forcesData = [
     logoUrl: "/logos/navy-logo.png",
     description: "Building careers with courage and commitment",
     totalStudents: "610+",
-    jobLink: "/auth/signup",
+    jobLink: "/career/navy",
     categories: [
       { name: "MR", count: "320+" },
       { name: "SSR", count: "290+" },
@@ -61,7 +61,7 @@ const forcesData = [
     logoUrl: "/logos/airforce-logo.png",
     description: "Preparing aspirants to rise above the ordinary",
     totalStudents: "350+",
-    jobLink: "/auth/signup",
+    jobLink: "/career/airforce",
     categories: [
       { name: "GD", count: "180+" },
       { name: "AIRMEN", count: "170+" },

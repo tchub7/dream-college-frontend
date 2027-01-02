@@ -3,28 +3,32 @@
 import { AlertCircle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CONSENT_VALIDATION_MESSAGE } from "@/features/auth/config/legal";
+import { useAuthCapabilities } from "@/features/auth/hooks/use-auth-queries";
+import { FALLBACK_CAPABILITIES } from "@/features/auth/lib/auth-api";
+import { useAuthUiStore } from "@/features/auth/store/use-auth-ui-store";
 
 interface TermsConsentProps {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  onOpenTerms: () => void;
-  onOpenPrivacy: () => void;
-  showError: boolean;
   disabled?: boolean;
-  termsVersion: string;
-  privacyPolicyVersion: string;
+  termsVersionOverride?: string;
+  privacyPolicyVersionOverride?: string;
 }
 
 export function TermsConsent({
-  checked,
-  onCheckedChange,
-  onOpenTerms,
-  onOpenPrivacy,
-  showError,
   disabled = false,
-  termsVersion,
-  privacyPolicyVersion,
+  termsVersionOverride,
+  privacyPolicyVersionOverride,
 }: TermsConsentProps) {
+  const { data: capabilities = FALLBACK_CAPABILITIES } = useAuthCapabilities();
+  const checked = useAuthUiStore((state) => state.consentAccepted);
+  const showError = useAuthUiStore((state) => state.showConsentError);
+  const setConsentAccepted = useAuthUiStore((state) => state.setConsentAccepted);
+  const setTermsOpen = useAuthUiStore((state) => state.setTermsOpen);
+  const setPrivacyOpen = useAuthUiStore((state) => state.setPrivacyOpen);
+
+  const termsVersion = termsVersionOverride ?? capabilities.termsVersion;
+  const privacyPolicyVersion =
+    privacyPolicyVersionOverride ?? capabilities.privacyPolicyVersion;
+
   return (
     <div className="space-y-2">
       <div
@@ -42,7 +46,7 @@ export function TermsConsent({
             id="dream-college-terms-consent"
             checked={checked}
             disabled={disabled}
-            onCheckedChange={(value) => onCheckedChange(value === true)}
+            onCheckedChange={(value) => setConsentAccepted(value === true)}
             aria-invalid={showError && !checked}
             aria-describedby={
               showError && !checked ? "terms-consent-error" : "terms-consent-meta"
@@ -57,7 +61,7 @@ export function TermsConsent({
               I agree to the{" "}
               <button
                 type="button"
-                onClick={onOpenTerms}
+                onClick={() => setTermsOpen(true)}
                 className="font-semibold text-[#0284C7] underline decoration-[#0284C7]/50 underline-offset-2 transition-colors hover:text-[#0284C7]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7]"
               >
                 Terms &amp; Conditions
@@ -65,7 +69,7 @@ export function TermsConsent({
               and{" "}
               <button
                 type="button"
-                onClick={onOpenPrivacy}
+                onClick={() => setPrivacyOpen(true)}
                 className="font-semibold text-[#0284C7] underline decoration-[#0284C7]/50 underline-offset-2 transition-colors hover:text-[#0284C7]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7]"
               >
                 Privacy Policy

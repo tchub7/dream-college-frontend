@@ -3,6 +3,7 @@ import { Inter, Mona_Sans, Spline_Sans_Mono } from "next/font/google";
 import "@/app/globals.css";
 import { cn } from "@/lib/utils";
 import AppTheme from "@/provider/theme/AppTheme";
+import { QueryProvider } from "@/provider/query/QueryProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -40,7 +41,9 @@ export default function UserAuthLayout({
       )}
     >
       <body className="min-h-full bg-[#FAFAFA] font-sans text-zinc-900 antialiased dark:bg-[#09090B] dark:text-zinc-100">
-        <AppTheme>{children}</AppTheme>
+        <AppTheme>
+          <QueryProvider>{children}</QueryProvider>
+        </AppTheme>
       </body>
     </html>
   );
