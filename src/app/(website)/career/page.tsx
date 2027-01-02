@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Award } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award } from "lucide-react";
 import {
   ADMISSION_STEPS,
   CAREER_TRACK_LIST,
@@ -23,6 +23,16 @@ export default function CareerOverviewPage() {
       />
 
       <main className="relative z-10 mx-auto w-full max-w-6xl space-y-16 px-4 pt-36 pb-20 sm:px-6 lg:pb-24">
+        <div className="-mb-10">
+          <Link
+            href="/"
+            className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            Back to Home
+          </Link>
+        </div>
+
         <section className="max-w-3xl space-y-4">
           <div className="border-hero-badge-border bg-hero-badge text-hero-badge-foreground inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wider uppercase">
             <Award className="text-brand-gold size-4" aria-hidden="true" />

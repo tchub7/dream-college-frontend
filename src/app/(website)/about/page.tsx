@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  ArrowLeft,
   ArrowRight,
   Award,
   Building2,
@@ -40,6 +41,16 @@ export default function AboutPage() {
 
       <main className="relative z-10 mx-auto w-full max-w-6xl space-y-16 px-4 pt-36 pb-20 sm:px-6 lg:space-y-20 lg:pb-24">
         {/* 1. Hero Banner */}
+        <div className="-mb-10">
+          <Link
+            href="/"
+            className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            Back to Home
+          </Link>
+        </div>
+
         <section className="grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="space-y-5 lg:col-span-7">
             <div className="border-hero-badge-border bg-hero-badge text-hero-badge-foreground inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wider uppercase">

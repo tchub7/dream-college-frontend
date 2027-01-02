@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
+import Link from "next/link";
 
 import {
   ArrowLeft,
@@ -305,6 +306,16 @@ export default function AdmissionPage() {
   return (
     <main className="bg-background text-foreground min-h-screen">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mb-4">
+          <Link
+            href="/"
+            className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            Back to Home
+          </Link>
+        </div>
+
         {/* PAGE HEADER */}
 
         <div className="border-border mb-12 flex flex-wrap items-center justify-between gap-5 border-b pb-8">

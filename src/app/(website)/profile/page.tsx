@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  ArrowLeft,
   ArrowRight,
   Award,
   BriefcaseBusiness,
@@ -59,7 +60,14 @@ export default function ProfilePage() {
 
   if (!session?.user) {
     return (
-      <main className="mx-auto w-full max-w-xl px-4 pt-36 pb-20">
+      <main className="mx-auto w-full max-w-xl space-y-4 px-4 pt-36 pb-20">
+        <Link
+          href="/"
+          className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          Back to Home
+        </Link>
         <section className="border-border bg-card rounded-3xl border p-8 text-center shadow-sm sm:p-10">
           <div className="bg-primary-soft text-primary mx-auto flex size-14 items-center justify-center rounded-2xl">
             <UserRound className="size-7" aria-hidden="true" />
@@ -106,6 +114,14 @@ export default function ProfilePage() {
       />
 
       <main className="relative z-10 mx-auto w-full max-w-5xl space-y-6 px-4 pt-36 pb-20 sm:px-6">
+        <Link
+          href="/"
+          className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          Back to Home
+        </Link>
+
         {/* Identity Header */}
         <section className="border-border bg-card rounded-3xl border p-6 shadow-xs sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
