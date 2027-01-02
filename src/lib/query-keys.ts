@@ -60,4 +60,17 @@ export const queryKeys = {
       ] as const,
     admin: ["gallery", "admin"] as const,
   },
+  leads: {
+    all: ["leads"] as const,
+    admin: (filters?: { search?: string; status?: string }) =>
+      [
+        "leads",
+        "admin",
+        {
+          search: filters?.search?.trim() || "",
+          status: filters?.status || "",
+        },
+      ] as const,
+    stats: ["leads", "stats"] as const,
+  },
 } as const;

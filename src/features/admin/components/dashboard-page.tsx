@@ -5,12 +5,16 @@ import {
   ArrowRight,
   FileUp,
   Files,
+  PhoneIncoming,
+  Repeat2,
   UserCheck,
   UserPlus,
   Users,
 } from "lucide-react";
 import { useAdminOverview } from "@/features/admin/hooks/use-admin-queries";
 import { AdminApiError } from "@/features/admin/lib/api-client";
+import { useAdminLeadsStats } from "@/features/leads/hooks/use-leads-queries";
+import { LeadsTrendChart } from "@/features/leads/components/LeadsTrendChart";
 
 const metrics = [
   { key: "totalUsers", title: "Total users", detail: "All registered accounts", icon: Users },
@@ -29,6 +33,7 @@ export function DashboardPage() {
     isPending: loading,
     error: queryError,
   } = useAdminOverview();
+  const leadsStatsQuery = useAdminLeadsStats();
   const error = queryError
     ? queryError instanceof AdminApiError
       ? queryError.message
@@ -80,6 +85,42 @@ export function DashboardPage() {
             </article>
           );
         })}
+      </section>
+
+      {/* Leads Graph & Repeat Summary */}
+      <section aria-label="Enquiry leads analytics" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">
+              Enquiry Leads &amp; Trends
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Live 14-day enquiry graph and repeat submission counter.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            {leadsStatsQuery.data && leadsStatsQuery.data.repeatLeads > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-300">
+                <Repeat2 className="size-3.5" />
+                {leadsStatsQuery.data.repeatLeads} repeat lead
+                {leadsStatsQuery.data.repeatLeads === 1 ? "" : "s"}
+              </span>
+            )}
+            <Link
+              href="/admin/leads"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:bg-muted"
+            >
+              <PhoneIncoming className="size-3.5" />
+              Manage leads
+            </Link>
+          </div>
+        </div>
+
+        <LeadsTrendChart
+          stats={leadsStatsQuery.data}
+          isLoading={leadsStatsQuery.isPending}
+          compact
+        />
       </section>
 
       <section className="overflow-hidden rounded-2xl border border-border bg-card">
