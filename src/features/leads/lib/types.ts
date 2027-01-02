@@ -26,6 +26,7 @@ export const enquiryLeadSchema = z.object({
   id: z.string(),
   name: z.string(),
   mobile: z.string(),
+  additionalMobiles: z.array(z.string()).default([]),
   course: z.string().nullable(),
   source: z.string(),
   status: z.enum(LEAD_STATUSES),

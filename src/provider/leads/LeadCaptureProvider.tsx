@@ -11,7 +11,7 @@ import {
 import { MessageSquareText, X } from "lucide-react";
 import LeadCaptureDialog, { type LeadSource } from "./LeadCaptureDialog";
 
-const POPUP_INTERVAL_MS = 15 * 60 * 1000; // 5 minutes
+const POPUP_INTERVAL_MS = 10 * 60 * 1000; // 15 minutes
 const SUBMITTED_STORAGE_KEY = "dc_lead_submitted";
 
 interface LeadCaptureContextValue {
