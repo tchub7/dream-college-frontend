@@ -15,6 +15,7 @@ export const API_BASE_URL = getApiBaseUrl();
 
 export const TRUSTED_ORIGINS = [
   "http://localhost:3000",
+  "https://dream-college-backend.onrender.com",
   "https://dream-college-frontend.vercel.app",
   "https://dev.sphereline.in",
   "https://sphereline.in",
