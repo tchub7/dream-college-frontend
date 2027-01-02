@@ -239,10 +239,10 @@ export const CAREER_TRACKS: Record<CareerTrackSlug, CareerTrackData> = {
       border: "border-army-border",
     },
     stats: [
-      { label: "Training Ground", value: "4 Acres" },
+      { label: "NDA / TES Age", value: "16.5 – 19.5 Yrs" },
+      { label: "Agniveer Age", value: "17.5 – 21 Yrs" },
       { label: "Cross-Country", value: "3 km Daily" },
       { label: "SSB Prep", value: "5-Day Flow" },
-      { label: "NDA Total", value: "1,800 Marks" },
     ],
     pathways: [
       {
@@ -362,8 +362,8 @@ export const CAREER_TRACKS: Record<CareerTrackSlug, CareerTrackData> = {
     stats: [
       { label: "NDA Naval", value: "12th PCM" },
       { label: "Navy SSR", value: "Age 17–21" },
+      { label: "Navy MR", value: "10th Pass" },
       { label: "Coast Guard", value: "Age 18–22" },
-      { label: "Ground", value: "4 Acres" },
     ],
     pathways: [
       {
@@ -470,8 +470,8 @@ export const CAREER_TRACKS: Record<CareerTrackSlug, CareerTrackData> = {
     stats: [
       { label: "NDA AF Wing", value: "12th PCM" },
       { label: "Agniveer Vayu", value: "X & Y Groups" },
-      { label: "AFCAT Age", value: "20 – 26 Yrs" },
-      { label: "Selection", value: "AFSB Ready" },
+      { label: "Vayu Age", value: "17.5 – 21 Yrs" },
+      { label: "AFCAT Entry", value: "Graduation (20–26)" },
     ],
     pathways: [
       {
@@ -575,9 +575,9 @@ export const CAREER_TRACKS: Record<CareerTrackSlug, CareerTrackData> = {
       border: "border-iit-border",
     },
     stats: [
-      { label: "JEE Main", value: "75 Qs / 300" },
-      { label: "Top Institutes", value: "23 IITs · 31 NITs" },
-      { label: "IIITs", value: "26 Campuses" },
+      { label: "IIT-JEE Track", value: "12th MPC" },
+      { label: "NEET UG Track", value: "12th BiPC" },
+      { label: "TG-EAPCET", value: "Engg · Agri · Pharm" },
       { label: "Scholarship", value: "Up to 50%" },
     ],
     pathways: [

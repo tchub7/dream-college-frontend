@@ -31,8 +31,8 @@ const COURSE_TABS: {
   },
   {
     id: "groups",
-    label: "Groups (EN & TE)",
-    badge: "Bilingual Medium",
+    label: "Groups",
+    badge: "MPC · BiPC · CEC · MEC",
     icon: Layers,
   },
   {
@@ -52,19 +52,19 @@ const COURSE_TABS: {
 const GROUP_TRACKS = [
   {
     title: "MPC + Defence / NDA Track",
-    mediums: "English & Telugu Medium",
+    tag: "MPC Stream",
     focus:
       "Mathematics, Physics, Chemistry with defence aptitude & physical prep.",
   },
   {
     title: "BiPC + Medical / Defence Track",
-    mediums: "English & Telugu Medium",
+    tag: "BiPC Stream",
     focus:
       "Botany, Zoology, Physics, Chemistry for NEET, MNS & allied pathways.",
   },
   {
     title: "MEC / CEC + Foundation Track",
-    mediums: "English & Telugu Medium",
+    tag: "MEC / CEC Stream",
     focus:
       "Commerce, economics & general studies with structured foundation support.",
   },
@@ -90,8 +90,8 @@ const HIGHLIGHT_CARDS = [
   },
   {
     icon: CheckCircle2,
-    title: "Medium Flexibility",
-    desc: "Clear instruction options for both English and Telugu medium learners.",
+    title: "Student-Friendly Coaching",
+    desc: "Clear concept-by-concept teaching designed for every learner.",
   },
 ];
 
@@ -168,9 +168,11 @@ export default function CourseTabs() {
               </div>
               <div className="border-border/60 bg-background/60 rounded-xl border p-4">
                 <p className="text-muted-foreground text-xs font-medium">
-                  Mediums Offered
+                  Streams Offered
                 </p>
-                <p className="mt-1 text-base font-bold">English &amp; Telugu</p>
+                <p className="mt-1 text-base font-bold">
+                  MPC, BiPC, MEC &amp; CEC
+                </p>
               </div>
               <div className="border-border/60 bg-background/60 rounded-xl border p-4">
                 <p className="text-muted-foreground text-xs font-medium">
@@ -188,10 +190,10 @@ export default function CourseTabs() {
           <div className="space-y-5">
             <div className="space-y-1.5">
               <p className="text-primary font-mono text-xs font-semibold tracking-widest uppercase">
-                Academic Groups
+                Intermediate Streams
               </p>
               <h2 className="text-2xl font-bold tracking-tight">
-                Groups (English &amp; Telugu Medium)
+                Academic Groups
               </h2>
               <p className="text-muted-foreground text-sm">
                 Select a group based on your academic stream and long-term
@@ -207,7 +209,7 @@ export default function CourseTabs() {
                 >
                   <div className="space-y-1.5">
                     <span className="bg-primary/10 text-primary inline-block rounded-md px-2 py-0.5 text-xs font-semibold">
-                      {group.mediums}
+                      {group.tag}
                     </span>
                     <h3 className="text-base font-bold">{group.title}</h3>
                     <p className="text-muted-foreground text-xs leading-relaxed sm:text-sm">

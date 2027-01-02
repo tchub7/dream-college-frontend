@@ -676,3 +676,48 @@ body {
   opacity: 0;
   animation: typewriter-letter 0.01s linear forwards;
 }
+
+/* Mobile navigation animations */
+@keyframes mobile-nav-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.94);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.01);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mobile-nav-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.mobile-nav-panel-open {
+  animation: mobile-nav-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mobile-nav-item-open {
+  animation: mobile-nav-item-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-panel-open,
+  .mobile-nav-item-open {
+    animation: none;
+  }
+}

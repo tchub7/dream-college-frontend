@@ -12,11 +12,13 @@ import DreamLogo from "./NavBrandTab";
 import { NavLinksGroup } from "./NavLinksGroup";
 import { NavAuthAction } from "./NavAuthAction";
 import { MobileNavButton, MobileNavMenu } from "./MobileNav";
+import { CoursesDropdown } from "./CoursesDropdown";
 
 import Link from "next/link";
 
 function NavigationBar({ children }: { children?: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+  const [coursesCloseToken, setCoursesCloseToken] = useState<number>(0);
   const [isMounted, setisMounted] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState<boolean>(false);
 
@@ -28,7 +30,11 @@ function NavigationBar({ children }: { children?: React.ReactNode }) {
   }, []);
 
   const handleToggleMobile = useCallback(() => {
-    setMobileOpen((prev) => !prev);
+    setMobileOpen((prev) => {
+      const next = !prev;
+      if (next) setCoursesCloseToken((token) => token + 1);
+      return next;
+    });
   }, []);
 
   const isNavVisible = useScrollVisibility({ onHide: handleCloseMobile });
@@ -101,14 +107,11 @@ function NavigationBar({ children }: { children?: React.ReactNode }) {
               />
             </section>
 
-            <Link
-              href="/courses"
-              className={cn(
-                "text-primary-foreground bg-primary hover:bg-primary-hover flex w-fit items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide uppercase transition-colors sm:text-sm xl:hidden",
-              )}
-            >
-              courses
-            </Link>
+            <CoursesDropdown
+              pathname={pathname}
+              onOpen={handleCloseMobile}
+              forceCloseToken={coursesCloseToken}
+            />
           </div>
 
           {/* 2. Center Brand Tab */}

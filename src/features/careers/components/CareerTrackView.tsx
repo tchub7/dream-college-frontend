@@ -109,24 +109,58 @@ export function CareerTrackView({ track }: CareerTrackViewProps) {
                   className="object-cover object-top"
                 />
               </div>
-              <div className="border-border bg-surface-raised grid grid-cols-2 gap-3 border-t p-4">
-                {track.stats.map((stat) => (
-                  <div key={stat.label} className="space-y-0.5">
-                    <p className="text-foreground text-base font-black tracking-tight">
-                      {stat.value}
-                    </p>
-                    <p className="text-muted-foreground text-[11px] font-medium">
-                      {stat.label}
-                    </p>
+              <div className="border-border bg-surface-raised space-y-3 border-t p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-foreground text-xs font-bold tracking-wider uppercase">
+                    Eligibility &amp; Selection Snapshot
+                  </p>
+                  <a
+                    href="#eligibility-overview"
+                    className="text-primary hover:underline text-[11px] font-semibold"
+                  >
+                    Full table ↓
+                  </a>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {track.stats.map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="border-border bg-card rounded-xl border px-3 py-2.5"
+                    >
+                      <p className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
+                        {stat.label}
+                      </p>
+                      <p className="text-foreground mt-0.5 text-sm font-extrabold tracking-tight">
+                        {stat.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {track.pathways[0] && (
+                  <div className="border-border bg-card/80 rounded-xl border px-3.5 py-3 text-xs">
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2
+                        className="text-primary mt-0.5 size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <p className="text-muted-foreground leading-snug">
+                        <strong className="text-foreground font-semibold">
+                          Eligibility:
+                        </strong>{" "}
+                        {track.pathways[0].qualification}
+                      </p>
+                    </div>
                   </div>
-                ))}
+                )}
               </div>
             </div>
           </div>
         </section>
 
         {/* 2. Eligibility & Entry Pathways */}
-        <section className="space-y-5">
+        <section id="eligibility-overview" className="scroll-mt-28 space-y-5">
           <div className="space-y-1.5">
             <p className="text-primary font-mono text-xs font-semibold tracking-widest uppercase">
               Entry Pathways
